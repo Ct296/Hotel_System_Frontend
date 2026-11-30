@@ -222,7 +222,13 @@
 
             <div class="card-body p-3 p-md-4 d-flex flex-column h-100">
               <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                <h2 class="fw-bold text-body-emphasis mb-0 font-serif fs-4 text-truncate">
+                <h2
+                  class="fw-bold text-body-emphasis mb-0 font-serif fs-4 text-truncate room-title-trigger"
+                  role="button"
+                  tabindex="0"
+                  @click="openQuickView(item)"
+                  @keydown.enter="openQuickView(item)"
+                >
                   {{ item.roomType?.name || 'Phòng Tiêu Chuẩn' }}
                 </h2>
                 <span class="room-number-badge flex-shrink-0">P.{{ item.name || 'N/A' }}</span>
@@ -241,15 +247,29 @@
                 </span>
               </div>
 
-              <!-- Tiện ích phòng -->
+              <!-- Tiện ích phòng (Bấm +X tiện ích để mở Popup xem trọn bộ) -->
               <div class="small text-body-secondary mb-3">
-                <div v-if="item.roomType?.roomAmenities && item.roomType.roomAmenities.length > 0" class="d-flex flex-wrap gap-2">
+                <div v-if="item.roomType?.roomAmenities && item.roomType.roomAmenities.length > 0" class="d-flex flex-wrap align-items-center gap-2">
                   <span v-for="ra in item.roomType.roomAmenities.slice(0, 4)" :key="ra.amenity?.id" class="d-inline-flex align-items-center">
                     <i class="fas fa-check text-success me-1" aria-hidden="true"></i>{{ ra.amenity?.name }}
                   </span>
-                  <span v-if="item.roomType.roomAmenities.length > 4" class="fst-italic opacity-75">
-                    +{{ item.roomType.roomAmenities.length - 4 }} tiện ích
-                  </span>
+                  <button
+                    v-if="item.roomType.roomAmenities.length > 4"
+                    type="button"
+                    class="amenity-more-btn"
+                    @click="openQuickView(item)"
+                  >
+                    +{{ item.roomType.roomAmenities.length - 4 }} tiện ích khác
+                    <i class="fas fa-up-right-and-down-left-from-center ms-1" style="font-size: 0.65rem;" aria-hidden="true"></i>
+                  </button>
+                  <button
+                    v-else
+                    type="button"
+                    class="amenity-more-btn"
+                    @click="openQuickView(item)"
+                  >
+                    Xem chi tiết
+                  </button>
                 </div>
                 <div v-else class="fst-italic opacity-75">Đang cập nhật tiện ích...</div>
               </div>
@@ -353,6 +373,16 @@
         </div>
       </div>
     </div>
+
+    <!-- POPUP XEM NHANH CHI TIẾT PHÒNG & TOÀN BỘ TIỆN ÍCH -->
+    <RoomDetailModal
+      :show="Boolean(quickViewRoom)"
+      :item="quickViewRoom"
+      mode="rooms"
+      :is-selected="quickViewRoom ? isSelected(quickViewRoom.id) : false"
+      @close="quickViewRoom = null"
+      @primary-action="handleModalToggleRoom"
+    />
   </div>
 </template>
 
@@ -362,6 +392,7 @@ import { useRoute, useRouter } from 'vue-router'
 import api from '../../utils/axios'
 import { formatPrice, handleImageError, getDailyPrice, getDiscountedDailyPrice } from '../../utils/formatters'
 import { useRoomImageSlider } from '../../composables/useRoomImageSlider'
+import RoomDetailModal from '../../components/RoomDetailModal.vue'
 
 const { activeImageIndex, getImageList, getCurrentImage, prevImage, nextImage } = useRoomImageSlider()
 
@@ -378,6 +409,17 @@ const errorMsg = ref('')
 const searchQuery = ref('')
 const filterAdults = ref('0')
 const sortOption = ref('default')
+const quickViewRoom = ref(null)
+
+const openQuickView = (roomItem) => {
+  quickViewRoom.value = roomItem
+}
+
+const handleModalToggleRoom = (roomItem) => {
+  if (!roomItem) return
+  toggleSelect(roomItem)
+  quickViewRoom.value = null
+}
 
 // Biến cho hình thức thuê
 const rentalType = ref('HOURLY')
@@ -763,6 +805,34 @@ onMounted(() => {
   color: var(--color-text-muted);
   background-color: var(--color-surface-muted);
   border-radius: var(--radius-xs);
+}
+
+.room-title-trigger {
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.room-title-trigger:hover {
+  color: var(--color-primary-text) !important;
+}
+
+.amenity-more-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background-color: var(--color-primary-subtle);
+  color: var(--color-primary-text);
+  border: 1px solid var(--color-primary);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-standard);
+}
+
+.amenity-more-btn:hover {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 .room-desc {
