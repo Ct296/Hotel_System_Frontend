@@ -1,73 +1,62 @@
 <template>
   <div class="position-relative">
+    <div v-if="notification.message" :class="`alert alert-${notification.type} alert-dismissible fade show shadow-sm mb-3`" role="alert">
+      <i :class="notification.type === 'success' ? 'fas fa-check-circle me-2' : 'fas fa-exclamation-triangle me-2'" aria-hidden="true"></i>
+      {{ notification.message }}
+      <button type="button" class="btn-close" @click="notification.message = ''" aria-label="Đóng"></button>
+    </div>
+
     <!-- KHỐI QUẢN LÝ DANH SÁCH -->
     <div class="card border-0 shadow-sm rounded-4 bg-body-tertiary">
       
-      <!-- HEADER: THANH CÔNG CỤ -->
+      <!-- HEADER: THANH LỌC, SẮP XẾP & ĐỒNG BỘ TRỰC QUAN -->
       <div class="card-header bg-transparent border-bottom-0 pt-4 pb-3">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-          
-          <!-- Nhóm trái: Filter + Search -->
-          <div class="d-flex align-items-center gap-2 flex-wrap flex-grow-1">
-            
-            <!-- Nút Lọc Mở Rộng -->
-            <div class="dropdown">
-              <button class="btn btn-outline-secondary bg-body text-body-emphasis border-secondary-subtle px-3 shadow-sm d-flex align-items-center justify-content-center" style="height: 38px;" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <i class="fas fa-filter text-secondary"></i>
-              </button>
-              <div class="dropdown-menu shadow-lg border-0 p-3 rounded-4" style="width: 280px;">
-                <h6 class="dropdown-header fw-bold text-body-emphasis px-0 mb-2">Bộ lọc khách hàng</h6>
-                
-                <div class="mb-3">
-                  <label class="form-label small fw-semibold text-body-secondary mb-1">Hạng thẻ</label>
-                  <select v-model="filterTier" class="form-select form-select-sm bg-body">
-                    <option value="ALL">Mọi hạng thẻ</option>
-                    <option value="NONE">Chưa có thẻ</option>
-                    <option v-for="t in dashboardData.tierCustomers" :key="t.id" :value="t.id">{{ t.name }}</option>
-                  </select>
-                </div>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h5 class="fw-bold mb-0 text-primary">
+              <i class="fas fa-users-viewfinder me-2" aria-hidden="true"></i>Danh sách Khách hàng
+            </h5>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1 fw-semibold">
+              Hiển thị {{ filteredAndSortedCustomers.length }} / {{ dashboardData.customers?.length || 0 }} khách
+            </span>
+          </div>
 
-                <div class="mb-3">
-                  <label class="form-label small fw-semibold text-body-secondary mb-1">Trạng thái khóa</label>
-                  <select v-model="filterStatus" class="form-select form-select-sm bg-body">
-                    <option value="ALL">Mọi trạng thái</option>
-                    <option value="ACTIVE">Hoạt động</option>
-                    <option value="BOOKING_BLOCKED">Cấm đặt phòng</option>
-                    <option value="LOCKED">Bị Khóa</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label class="form-label small fw-semibold text-body-secondary mb-1">Sắp xếp theo</label>
-                  <select v-model="sortOption" class="form-select form-select-sm bg-body">
-                    <option value="SPENDING_DESC">Chi tiêu: Cao nhất</option>
-                    <option value="SPENDING_ASC">Chi tiêu: Thấp nhất</option>
-                    <option value="NAME_ASC">Tên: A-Z</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <!-- Thanh tìm kiếm & Nút Làm Mới -->
-            <div class="input-group shadow-sm" style="max-width: 320px;">
-              <span class="input-group-text bg-body border-secondary-subtle text-secondary bg-transparent">
-                <i class="fas fa-search"></i>
-              </span>
-              <input type="text" v-model="searchQuery" class="form-control bg-body border-secondary-subtle border-start-0 ps-0 shadow-none text-body-emphasis" placeholder="Tìm theo Tên, SĐT, Email...">
-              <button @click="resetFilters" class="btn btn-outline-secondary bg-body border-secondary-subtle text-body-emphasis" type="button" title="Làm mới bộ lọc & tìm kiếm">
-                <i class="fas fa-sync-alt"></i>
-              </button>
-            </div>
-            
-            <button @click="syncAllTiers" class="btn btn-outline-success bg-body fw-bold border-success-subtle shadow-sm d-flex align-items-center" style="height: 38px;" :disabled="isSyncing" title="Đồng Bộ Hạng Thẻ Theo Chi Tiêu Mới Nhất">
-              <i class="fas fa-sync-alt me-2" :class="{'fa-spin': isSyncing}"></i> ĐỒNG BỘ
+          <div class="d-flex align-items-center gap-2">
+            <button v-if="searchQuery || filterTier !== 'ALL' || filterStatus !== 'ALL' || sortOption !== 'SPENDING_DESC'" @click="resetFilters" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold" type="button">
+              <i class="fas fa-rotate-left me-1" aria-hidden="true"></i>Đặt lại
+            </button>
+            <button @click="syncAllTiers" class="btn btn-sm btn-success fw-bold rounded-pill px-3 shadow-sm d-inline-flex align-items-center" style="min-height: 36px;" :disabled="isSyncing" title="Đồng bộ hạng thẻ theo tổng hóa đơn mới nhất">
+              <i class="fas fa-sync-alt me-2" :class="{'fa-spin': isSyncing}" aria-hidden="true"></i>Đồng bộ hạng thẻ
             </button>
           </div>
-          
-          <div class="d-flex align-items-center">
-             <h5 class="fw-bold mb-0 text-primary d-none d-md-block"><i class="fas fa-users-viewfinder me-2"></i>Danh sách Khách hàng</h5>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <div class="input-group input-group-sm shadow-sm" style="width: 280px;">
+            <span class="input-group-text bg-body border-secondary-subtle text-secondary">
+              <i class="fas fa-search" aria-hidden="true"></i>
+            </span>
+            <input type="text" v-model="searchQuery" class="form-control bg-body border-secondary-subtle border-start-0 ps-0 shadow-none text-body-emphasis" placeholder="Tìm theo Tên, SĐT, Email, Mã...">
           </div>
 
+          <select v-model="filterTier" class="form-select form-select-sm bg-body text-body-emphasis border-secondary-subtle w-auto shadow-sm" style="min-width: 155px;" aria-label="Lọc theo hạng thẻ">
+            <option value="ALL">Mọi hạng thẻ</option>
+            <option value="NONE">Chưa cấp thẻ</option>
+            <option v-for="t in dashboardData.tierCustomers" :key="t.id" :value="t.id">Hạng {{ t.name }}</option>
+          </select>
+
+          <select v-model="filterStatus" class="form-select form-select-sm bg-body text-body-emphasis border-secondary-subtle w-auto shadow-sm" style="min-width: 165px;" aria-label="Lọc trạng thái tài khoản">
+            <option value="ALL">Mọi trạng thái TK</option>
+            <option value="ACTIVE">Đang hoạt động</option>
+            <option value="BOOKING_BLOCKED">Cấm đặt phòng</option>
+            <option value="LOCKED">Bị khóa</option>
+          </select>
+
+          <select v-model="sortOption" class="form-select form-select-sm bg-body text-body-emphasis border-secondary-subtle w-auto shadow-sm" style="min-width: 185px;" aria-label="Sắp xếp khách hàng">
+            <option value="SPENDING_DESC">Chi tiêu: Cao → Thấp</option>
+            <option value="SPENDING_ASC">Chi tiêu: Thấp → Cao</option>
+            <option value="NAME_ASC">Tên khách: A → Z</option>
+          </select>
         </div>
       </div>
 
@@ -240,6 +229,12 @@ import api from '../../../utils/axios'
 const dashboardData = ref({})
 const isLoading = ref(true)
 const isSyncing = ref(false)
+const notification = ref({ type: '', message: '' })
+
+const showNotification = (type, message) => {
+  notification.value = { type, message }
+  setTimeout(() => { notification.value.message = '' }, 4500)
+}
 
 const showDetailModal = ref(false)
 const selectedCustomer = ref(null)
@@ -271,15 +266,15 @@ const formatDateTime = (val) => {
   return new Date(val).toLocaleString('vi-VN')
 }
 
-// CSS Badge cho Hạng Thẻ
+// CSS Badge cho Hạng Thẻ (không phân biệt hoa thường tên hạng từ CSDL)
 const getTierBadgeClass = (tierName) => {
-  if (!tierName) return 'bg-secondary'
-  if (tierName === 'Đồng') return 'bg-secondary'
-  if (tierName === 'Bạc') return 'bg-secondary bg-opacity-75'
-  if (tierName === 'Vàng') return 'bg-warning text-dark'
-  if (tierName === 'Bạch kim') return 'bg-info text-dark'
-  if (tierName === 'Kim cương') return 'bg-primary'
-  return 'bg-primary'
+  const n = (tierName || '').trim().toLowerCase()
+  if (!n || n.includes('đồng')) return 'bg-secondary text-white'
+  if (n.includes('bạc')) return 'bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle'
+  if (n.includes('vàng')) return 'bg-warning text-dark'
+  if (n.includes('bạch kim')) return 'bg-info text-dark'
+  if (n.includes('kim cương')) return 'bg-primary text-white'
+  return 'bg-primary text-white'
 }
 
 const getTier = (id) => dashboardData.value.currentTierByCustomerId?.[id]
@@ -362,11 +357,14 @@ const fetchDashboard = async () => {
 
 const syncAllTiers = async () => {
   isSyncing.value = true
-  try { 
+  try {
     await api.post('/api/manager/customer/sync-tiers')
-    fetchDashboard() 
-  } 
-  catch (error) { console.error(error) } 
+    showNotification('success', 'Đã đồng bộ hạng thẻ toàn bộ khách hàng thành công.')
+    fetchDashboard()
+  }
+  catch (error) {
+    showNotification('danger', error.response?.data?.error || 'Không thể đồng bộ hạng thẻ.')
+  }
   finally { isSyncing.value = false }
 }
 
@@ -423,9 +421,10 @@ const toggleLock = (customerId) => {
     async () => {
       try {
         await api.put(`/api/manager/customer/${customerId}/toggle-lock`)
+        showNotification('success', 'Đã cập nhật trạng thái tài khoản khách hàng.')
         fetchDashboard()
       } catch (error) {
-        alert("Lỗi khi cập nhật trạng thái")
+        showNotification('danger', error.response?.data?.error || 'Lỗi khi cập nhật trạng thái tài khoản.')
       }
     }
   )

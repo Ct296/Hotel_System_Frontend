@@ -25,7 +25,14 @@
               <td class="px-4 fw-bold text-primary"><i class="fas fa-gem text-warning me-2"></i>{{ t.name }}</td>
               <td class="text-end fw-bold text-body-emphasis">{{ formatPrice(t.condition) }}</td>
               <td class="text-center fw-bold text-success fs-5">-{{ t.discount }}%</td>
-              <td class="text-body-secondary small">{{ t.benefit || 'Không có' }}</td>
+              <td class="text-body-secondary small">
+                <ul v-if="parseBenefits(t.benefit).length > 0" class="list-unstyled mb-0 d-flex flex-column gap-1">
+                  <li v-for="(item, idx) in parseBenefits(t.benefit)" :key="idx">
+                    <i class="fas fa-check text-success me-1" aria-hidden="true"></i>{{ item }}
+                  </li>
+                </ul>
+                <span v-else>Không có</span>
+              </td>
               <td class="text-end px-4"><button @click="openEditTierModal(t)" class="btn btn-sm btn-outline-primary shadow-sm fw-semibold"><i class="fas fa-edit me-1"></i> Sửa</button></td>
             </tr>
           </tbody>
@@ -57,8 +64,9 @@
                 <input v-model="form.discount" type="number" step="0.1" class="form-control text-primary fw-bold bg-body" placeholder="VD: 5, 10.5" required>
               </div>
               <div class="mb-2">
-                <label class="form-label fw-semibold text-body-secondary small">Quyền lợi bổ sung</label>
-                <textarea v-model="form.benefit" class="form-control bg-body text-body-emphasis" rows="3" placeholder="VD: Đưa đón sân bay miễn phí, Giỏ trái cây phòng..."></textarea>
+                <label class="form-label fw-semibold text-body-secondary small">Quyền lợi bổ sung (mới ở cấp này)</label>
+                <textarea v-model="form.benefit" class="form-control bg-body text-body-emphasis" rows="3" placeholder="VD: Ưu tiên hỗ trợ nhận phòng nhanh; Nhận thông báo sớm ưu đãi Lễ, Tết"></textarea>
+                <small class="text-body-secondary" style="font-size: 0.75rem;">Ngăn cách nhiều quyền lợi mới bằng dấu chấm phẩy <code>;</code> hoặc xuống dòng. Cấp cao hơn tự động kế thừa cấp trước.</small>
               </div>
             </div>
             <div class="modal-footer bg-body border-0 rounded-bottom-4">
@@ -82,6 +90,7 @@ const isEditMode = ref(false)
 const form = ref({ tierCustomerId: '', name: '', condition: 0, discount: 0, benefit: '' })
 
 const formatPrice = (price) => new Intl.NumberFormat('vi-VN').format(price || 0)
+const parseBenefits = (str) => (str && typeof str === 'string') ? str.split(/[;\n]+/).map(s => s.trim()).filter(Boolean) : []
 
 const fetchDashboard = async () => {
   try { 

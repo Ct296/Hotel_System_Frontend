@@ -6,8 +6,8 @@
         <p class="text-body-secondary small mb-0">Thiết lập danh sách và theo dõi lịch sử sử dụng dịch vụ của khách hàng.</p>
       </div>
       <!-- Nút Thêm Dịch vụ chỉ hiện ở Tab Cấu hình -->
-      <button v-if="activeTab === 'services'" @click="openCreateModal" class="btn fw-bold px-4 shadow-sm" style="background-color: #6366f1; color: white; border: none; height: 38px;">
-        <i class="fas fa-plus me-2"></i> THÊM DỊCH VỤ
+      <button v-if="activeTab === 'services'" @click="openCreateModal" class="btn btn-primary fw-bold px-4 shadow-sm" style="min-height: 40px;">
+        <i class="fas fa-plus me-2" aria-hidden="true"></i>THÊM DỊCH VỤ
       </button>
     </div>
 
@@ -36,46 +36,39 @@
       <!-- TAB 1: CẤU HÌNH DANH SÁCH DỊCH VỤ -->
       <div v-if="activeTab === 'services'" class="card border-0 shadow-sm rounded-4 overflow-hidden bg-body-tertiary">
         <div class="card-header bg-transparent border-bottom-0 pt-4 pb-3">
-          <div class="d-flex justify-content-between align-items-center">
-            
-            <div class="d-flex align-items-center gap-2 flex-wrap flex-grow-1">
-              <!-- Nút Lọc Mở Rộng -->
-              <div class="dropdown">
-                <button class="btn btn-outline-secondary bg-body text-body-emphasis border-secondary-subtle px-3 shadow-sm d-flex align-items-center justify-content-center" style="height: 38px;" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                  <i class="fas fa-filter text-secondary"></i>
-                </button>
-                <div class="dropdown-menu shadow-lg border-0 p-3 rounded-4" style="width: 280px;">
-                  <h6 class="dropdown-header fw-bold text-body-emphasis px-0 mb-2">Bộ lọc dịch vụ</h6>
-                  <div class="mb-3">
-                    <label class="form-label small fw-semibold text-body-secondary mb-1">Trạng thái</label>
-                    <select v-model="filterStatus" class="form-select form-select-sm bg-body">
-                      <option value="ALL">Tất cả Trạng thái</option>
-                      <option v-for="st in serviceStatuses" :key="st" :value="st">{{ st === 'ACTIVE' ? 'ĐANG BÁN' : 'TẠM NGỪNG' }}</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="form-label small fw-semibold text-body-secondary mb-1">Sắp xếp theo</label>
-                    <select v-model="sortOption" class="form-select form-select-sm bg-body">
-                      <option value="NEWEST">Tạo mới nhất</option>
-                      <option value="PRICE_ASC">Giá thấp đến cao</option>
-                      <option value="PRICE_DESC">Giá cao đến thấp</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Thanh tìm kiếm & Nút Làm Mới -->
-              <div class="input-group shadow-sm" style="max-width: 320px;">
-                <span class="input-group-text bg-body border-secondary-subtle text-secondary bg-transparent">
-                  <i class="fas fa-search"></i>
-                </span>
-                <input type="text" v-model="searchQuery" class="form-control bg-body border-secondary-subtle border-start-0 ps-0 shadow-none text-body-emphasis" placeholder="Tìm tên dịch vụ...">
-                <button @click="resetFilters" class="btn btn-outline-secondary bg-body border-secondary-subtle text-body-emphasis" type="button" title="Làm mới bộ lọc & tìm kiếm">
-                  <i class="fas fa-sync-alt"></i>
-                </button>
-              </div>
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <h5 class="fw-bold text-body-emphasis mb-0">
+                <i class="fas fa-concierge-bell me-2 text-primary" aria-hidden="true"></i>Danh sách Dịch vụ
+              </h5>
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1 fw-semibold">
+                Hiển thị {{ filteredAndSortedServices.length }} / {{ services.length }} dịch vụ
+              </span>
             </div>
-            
+            <button v-if="searchQuery || filterStatus !== 'ALL' || sortOption !== 'NEWEST'" @click="resetFilters" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold" type="button">
+              <i class="fas fa-rotate-left me-1" aria-hidden="true"></i>Đặt lại
+            </button>
+          </div>
+
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="input-group input-group-sm shadow-sm" style="width: 280px;">
+              <span class="input-group-text bg-body border-secondary-subtle text-secondary">
+                <i class="fas fa-search" aria-hidden="true"></i>
+              </span>
+              <input type="text" v-model="searchQuery" class="form-control bg-body border-secondary-subtle border-start-0 ps-0 shadow-none text-body-emphasis" placeholder="Tìm tên dịch vụ, mô tả...">
+            </div>
+
+            <select v-model="filterStatus" class="form-select form-select-sm bg-body text-body-emphasis border-secondary-subtle w-auto shadow-sm" style="min-width: 160px;" aria-label="Lọc trạng thái dịch vụ">
+              <option value="ALL">Mọi trạng thái</option>
+              <option v-for="st in serviceStatuses" :key="st" :value="st">{{ st === 'ACTIVE' ? 'Đang mở bán' : 'Tạm ngừng' }}</option>
+            </select>
+
+            <select v-model="sortOption" class="form-select form-select-sm bg-body text-body-emphasis border-secondary-subtle w-auto shadow-sm" style="min-width: 175px;" aria-label="Sắp xếp dịch vụ">
+              <option value="NEWEST">Tạo mới nhất</option>
+              <option value="PRICE_ASC">Đơn giá: Thấp → Cao</option>
+              <option value="PRICE_DESC">Đơn giá: Cao → Thấp</option>
+              <option value="NAME_ASC">Tên: A → Z</option>
+            </select>
           </div>
         </div>
 
@@ -150,14 +143,26 @@
       <!-- TAB 2: LỊCH SỬ SỬ DỤNG DỊCH VỤ -->
       <div v-if="activeTab === 'history'" class="card border-0 shadow-sm rounded-4 overflow-hidden bg-body-tertiary">
         <div class="card-header bg-transparent border-bottom-0 pt-4 pb-3 d-flex justify-content-between align-items-center flex-wrap gap-3">
-          <h5 class="fw-bold text-primary mb-0"><i class="fas fa-receipt me-2"></i>Lịch sử Phục vụ</h5>
-          
-          <!-- Thanh tìm kiếm Lịch sử -->
-          <div class="input-group shadow-sm" style="max-width: 320px;">
-            <span class="input-group-text bg-body border-secondary-subtle text-secondary bg-transparent">
-              <i class="fas fa-search"></i>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h5 class="fw-bold text-primary mb-0"><i class="fas fa-receipt me-2" aria-hidden="true"></i>Lịch sử Phục vụ</h5>
+            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 fw-bold">
+              Tổng cộng: {{ formatPrice(filteredHistoryTotal) }} đ
             </span>
-            <input type="text" v-model="historySearchQuery" class="form-control bg-body border-secondary-subtle border-start-0 ps-0 shadow-none text-body-emphasis" placeholder="Tìm tên dịch vụ, mã đơn...">
+          </div>
+          
+          <!-- Thanh sắp xếp & tìm kiếm Lịch sử -->
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <select v-model="historySortOption" class="form-select form-select-sm bg-body text-body-emphasis border-secondary-subtle w-auto shadow-sm" style="min-width: 175px;" aria-label="Sắp xếp lịch sử dịch vụ">
+              <option value="NEWEST">Thời gian: Mới nhất</option>
+              <option value="OLDEST">Thời gian: Cũ nhất</option>
+              <option value="AMOUNT_DESC">Thành tiền: Cao → Thấp</option>
+            </select>
+            <div class="input-group input-group-sm shadow-sm" style="width: 260px;">
+              <span class="input-group-text bg-body border-secondary-subtle text-secondary">
+                <i class="fas fa-search" aria-hidden="true"></i>
+              </span>
+              <input type="text" v-model="historySearchQuery" class="form-control bg-body border-secondary-subtle border-start-0 ps-0 shadow-none text-body-emphasis" placeholder="Tìm tên dịch vụ, mã đơn...">
+            </div>
           </div>
         </div>
         <div class="card-body p-0 mt-2">
@@ -324,15 +329,19 @@ const filteredAndSortedServices = computed(() => {
 
   if (searchQuery.value.trim()) {
     const q = searchQuery.value.toLowerCase().trim()
-    result = result.filter(s => s.name?.toLowerCase().includes(q))
+    result = result.filter(s =>
+      s.name?.toLowerCase().includes(q) ||
+      s.description?.toLowerCase().includes(q)
+    )
   }
 
   if (sortOption.value === 'PRICE_ASC') {
     result = result.slice().sort((a, b) => (a.basePrice || 0) - (b.basePrice || 0))
   } else if (sortOption.value === 'PRICE_DESC') {
     result = result.slice().sort((a, b) => (b.basePrice || 0) - (a.basePrice || 0))
+  } else if (sortOption.value === 'NAME_ASC') {
+    result = result.slice().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'vi'))
   } else if (sortOption.value === 'NEWEST') {
-    // Nếu có CreateDate thì sắp xếp theo ngày, ngược lại giữ nguyên (mặc định backend)
     result = result.slice().sort((a, b) => a.createDate && b.createDate ? new Date(b.createDate) - new Date(a.createDate) : 0)
   }
 
@@ -340,15 +349,30 @@ const filteredAndSortedServices = computed(() => {
 })
 
 const historySearchQuery = ref('')
+const historySortOption = ref('NEWEST')
 
 const filteredHistory = computed(() => {
-  if (!historySearchQuery.value.trim()) return serviceUsages.value
-  const q = historySearchQuery.value.toLowerCase().trim()
-  return serviceUsages.value.filter(h => 
-    h.service?.name?.toLowerCase().includes(q) || 
-    h.rentalDetail?.rental?.id?.toLowerCase().includes(q)
-  )
+  let list = [...serviceUsages.value]
+  if (historySearchQuery.value.trim()) {
+    const q = historySearchQuery.value.toLowerCase().trim()
+    list = list.filter(h =>
+      h.service?.name?.toLowerCase().includes(q) ||
+      h.rentalDetail?.rental?.id?.toLowerCase().includes(q)
+    )
+  }
+  return list.sort((a, b) => {
+    if (historySortOption.value === 'AMOUNT_DESC') {
+      return ((b.count || 0) * (b.unitPrice || 0)) - ((a.count || 0) * (a.unitPrice || 0))
+    }
+    const tA = new Date(a.time || 0).getTime()
+    const tB = new Date(b.time || 0).getTime()
+    return historySortOption.value === 'OLDEST' ? tA - tB : tB - tA
+  })
 })
+
+const filteredHistoryTotal = computed(() =>
+  filteredHistory.value.reduce((sum, h) => sum + ((h.count || 0) * (h.unitPrice || 0)), 0)
+)
 
 // Confirm Modal Logic
 const showConfirmModal = ref(false)
@@ -485,9 +509,9 @@ onMounted(() => fetchData())
   transition: all 0.2s ease-in-out;
 }
 .nav-pills .nav-link.active {
-  color: #fff;
-  background-color: #0d6efd;
-  box-shadow: 0 4px 6px rgba(13, 110, 253, 0.2);
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
 }
 .nav-pills .nav-link:hover:not(.active) {
   background-color: var(--bs-secondary-bg);

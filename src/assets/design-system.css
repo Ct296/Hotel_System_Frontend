@@ -1,0 +1,567 @@
+/* ==========================================================================
+   ITHotel Design System — Global Source of Truth (Light & Dark Mode)
+   Palette: Luxury Hospitality Navy (#1E3A8A) + Warm Gold (#A16207)
+   Typography: Playfair Display (Headings/Brand) + Inter (UI/Body/Dashboard)
+   WCAG 2.1 AA Compliant (>= 4.5:1 text contrast in both Light & Dark modes)
+   ========================================================================== */
+
+:root,
+[data-bs-theme="light"] {
+  color-scheme: light;
+
+  /* 1. Brand & Semantic Color Tokens */
+  --color-primary: #1e3a8a;
+  --color-primary-rgb: 30, 58, 138;
+  --color-primary-hover: #172554;
+  --color-primary-active: #172554;
+  --color-primary-text: #1e3a8a;
+  --color-primary-subtle: #eff6ff;
+  --color-on-primary: #ffffff;
+
+  --color-accent: #a16207;
+  --color-accent-rgb: 161, 98, 7;
+  --color-accent-hover: #854d0e;
+  --color-accent-text: #92400e;
+  --color-accent-subtle: #fef3c7;
+  --color-accent-border: #fde68a;
+  --color-on-accent: #ffffff;
+
+  /* Surface & Text Hierarchy */
+  --color-bg: #f8fafc;
+  --color-bg-rgb: 248, 250, 252;
+  --color-surface: #ffffff;
+  --color-surface-rgb: 255, 255, 255;
+  --color-surface-muted: #f1f5f9;
+  --color-surface-muted-rgb: 241, 245, 249;
+  --color-surface-elevated: #ffffff;
+
+  --color-text: #0f172a;
+  --color-text-rgb: 15, 23, 42;
+  --color-text-muted: #475569;
+  --color-text-subtle: #64748b;
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+
+  /* Chrome Surfaces (Navbar, Sidebar, Footer) */
+  --color-navbar-bg: #1e3a8a;
+  --color-sidebar-bg: #0f172a;
+  --color-footer-bg: #0f172a;
+
+  /* Status Tokens (WCAG AA verified) */
+  --color-success: #15803d;
+  --color-success-rgb: 21, 128, 61;
+  --color-success-hover: #166534;
+  --color-success-text: #15803d;
+
+  --color-warning: #f59e0b;
+  --color-warning-rgb: 245, 158, 11;
+  --color-warning-hover: #d97706;
+  --color-warning-text: #b45309;
+
+  --color-danger: #dc2626;
+  --color-danger-rgb: 220, 38, 38;
+  --color-danger-hover: #b91c1c;
+  --color-danger-text: #dc2626;
+
+  --color-info: #0369a1;
+  --color-info-rgb: 3, 105, 161;
+  --color-info-text: #0369a1;
+
+  /* Focus Ring */
+  --color-ring: rgba(30, 58, 138, 0.32);
+  --color-ring-solid: #1e3a8a;
+
+  /* 2. Typography Tokens */
+  --font-heading: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* 3. Spacing Scale (4px/8px rhythm) */
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.5rem;   /* 24px */
+  --space-6: 2rem;     /* 32px */
+  --space-8: 3rem;     /* 48px */
+  --space-10: 4rem;    /* 64px */
+
+  /* 4. Border Radius Scale */
+  --radius-xs: 0.375rem; /* 6px */
+  --radius-sm: 0.5rem;   /* 8px - Inputs, Standard Buttons */
+  --radius-md: 0.75rem;  /* 12px - Cards, Dropdowns, Modals */
+  --radius-lg: 1rem;     /* 16px - Hero Search Bar, Feature Panels */
+  --radius-pill: 9999px; /* Badges, Avatars, Pill CTAs */
+
+  /* 5. Elevation / Shadows */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 2px 8px -2px rgba(15, 23, 42, 0.08), 0 1px 3px -1px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 10px 24px -6px rgba(15, 23, 42, 0.1), 0 4px 10px -4px rgba(15, 23, 42, 0.05);
+  --shadow-lg: 0 20px 36px -8px rgba(15, 23, 42, 0.14), 0 8px 16px -6px rgba(15, 23, 42, 0.06);
+
+  /* 6. Motion Tokens */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 220ms;
+
+  /* 7. Bootstrap 5.3 Variable Mapping (Light) */
+  --bs-primary: var(--color-primary);
+  --bs-primary-rgb: var(--color-primary-rgb);
+  --bs-primary-text-emphasis: #172554;
+  --bs-primary-bg-subtle: var(--color-primary-subtle);
+  --bs-primary-border-subtle: #bfdbfe;
+
+  --bs-success: var(--color-success);
+  --bs-success-rgb: var(--color-success-rgb);
+  --bs-warning: var(--color-warning);
+  --bs-warning-rgb: var(--color-warning-rgb);
+  --bs-danger: var(--color-danger);
+  --bs-danger-rgb: var(--color-danger-rgb);
+  --bs-info: var(--color-info);
+  --bs-info-rgb: var(--color-info-rgb);
+
+  --bs-body-font-family: var(--font-body);
+  --bs-body-font-size: 1rem;
+  --bs-body-line-height: 1.5;
+
+  --bs-body-color: var(--color-text);
+  --bs-body-color-rgb: var(--color-text-rgb);
+  --bs-emphasis-color: #090d16;
+  --bs-secondary-color: var(--color-text-muted);
+  --bs-tertiary-color: var(--color-text-subtle);
+
+  --bs-body-bg: var(--color-surface);
+  --bs-body-bg-rgb: var(--color-surface-rgb);
+  --bs-secondary-bg: var(--color-surface-muted);
+  --bs-secondary-bg-rgb: var(--color-surface-muted-rgb);
+  --bs-tertiary-bg: var(--color-bg);
+  --bs-tertiary-bg-rgb: var(--color-bg-rgb);
+
+  --bs-border-color: var(--color-border);
+  --bs-border-color-translucent: rgba(15, 23, 42, 0.09);
+  --bs-secondary-border-subtle: var(--color-border);
+
+  --bs-border-radius-sm: var(--radius-xs);
+  --bs-border-radius: var(--radius-sm);
+  --bs-border-radius-lg: var(--radius-md);
+  --bs-border-radius-xl: var(--radius-lg);
+  --bs-border-radius-2xl: 1.25rem;
+  --bs-border-radius-pill: var(--radius-pill);
+
+  --bs-link-color: var(--color-primary-text);
+  --bs-link-color-rgb: var(--color-primary-rgb);
+  --bs-link-hover-color: var(--color-primary-hover);
+  --bs-focus-ring-color: var(--color-ring);
+  --bs-focus-ring-width: 0.2rem;
+
+  --bs-box-shadow-sm: var(--shadow-sm);
+  --bs-box-shadow: var(--shadow-md);
+  --bs-box-shadow-lg: var(--shadow-lg);
+}
+
+/* ==========================================================================
+   Dark Mode Overrides — Triggered by themeStore (data-bs-theme="dark")
+   ========================================================================== */
+[data-bs-theme="dark"] {
+  color-scheme: dark;
+
+  /* 1. Brand & Semantic Color Tokens (Dark) */
+  --color-primary: #2563eb;
+  --color-primary-rgb: 37, 99, 235;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-active: #1e40af;
+  --color-primary-text: #60a5fa;
+  --color-primary-subtle: rgba(59, 130, 246, 0.16);
+  --color-on-primary: #ffffff;
+
+  --color-accent: #b45309;
+  --color-accent-rgb: 180, 83, 9;
+  --color-accent-hover: #d97706;
+  --color-accent-text: #fbbf24;
+  --color-accent-subtle: rgba(251, 191, 36, 0.14);
+  --color-accent-border: rgba(251, 191, 36, 0.35);
+  --color-on-accent: #ffffff;
+
+  /* Surface & Text Hierarchy (Slate Dark Palette) */
+  --color-bg: #0f172a;
+  --color-bg-rgb: 15, 23, 42;
+  --color-surface: #1e293b;
+  --color-surface-rgb: 30, 41, 59;
+  --color-surface-muted: #293548;
+  --color-surface-muted-rgb: 41, 53, 72;
+  --color-surface-elevated: #243247;
+
+  --color-text: #f1f5f9;
+  --color-text-rgb: 241, 245, 249;
+  --color-text-muted: #94a3b8;
+  --color-text-subtle: #64748b;
+  --color-border: #334155;
+  --color-border-strong: #475569;
+
+  /* Chrome Surfaces */
+  --color-navbar-bg: #0f172a;
+  --color-sidebar-bg: #0b1120;
+  --color-footer-bg: #0b1120;
+
+  /* Status Tokens (Dark) */
+  --color-success: #16a34a;
+  --color-success-rgb: 22, 163, 74;
+  --color-success-hover: #15803d;
+  --color-success-text: #4ade80;
+
+  --color-warning: #f59e0b;
+  --color-warning-rgb: 245, 158, 11;
+  --color-warning-hover: #fbbf24;
+  --color-warning-text: #fbbf24;
+
+  --color-danger: #dc2626;
+  --color-danger-rgb: 220, 38, 38;
+  --color-danger-hover: #ef4444;
+  --color-danger-text: #f87171;
+
+  --color-info: #0284c7;
+  --color-info-rgb: 2, 132, 199;
+  --color-info-text: #38bdf8;
+
+  /* Focus Ring */
+  --color-ring: rgba(96, 165, 250, 0.42);
+  --color-ring-solid: #60a5fa;
+
+  /* Elevation / Shadows (Dark) */
+  --shadow-xs: 0 1px 2px rgba(2, 6, 23, 0.35);
+  --shadow-sm: 0 2px 8px -2px rgba(2, 6, 23, 0.45), 0 1px 3px -1px rgba(2, 6, 23, 0.35);
+  --shadow-md: 0 12px 28px -6px rgba(2, 6, 23, 0.55), 0 4px 12px -4px rgba(2, 6, 23, 0.4);
+  --shadow-lg: 0 22px 40px -8px rgba(2, 6, 23, 0.68), 0 8px 18px -6px rgba(2, 6, 23, 0.45);
+
+  /* Bootstrap 5.3 Variable Mapping (Dark) */
+  --bs-primary: var(--color-primary);
+  --bs-primary-rgb: var(--color-primary-rgb);
+  --bs-primary-text-emphasis: #93c5fd;
+  --bs-primary-bg-subtle: var(--color-primary-subtle);
+  --bs-primary-border-subtle: rgba(96, 165, 250, 0.35);
+
+  --bs-success: var(--color-success);
+  --bs-success-rgb: var(--color-success-rgb);
+  --bs-warning: var(--color-warning);
+  --bs-warning-rgb: var(--color-warning-rgb);
+  --bs-danger: var(--color-danger);
+  --bs-danger-rgb: var(--color-danger-rgb);
+  --bs-info: var(--color-info);
+  --bs-info-rgb: var(--color-info-rgb);
+
+  --bs-body-color: var(--color-text);
+  --bs-body-color-rgb: var(--color-text-rgb);
+  --bs-emphasis-color: #ffffff;
+  --bs-secondary-color: var(--color-text-muted);
+  --bs-tertiary-color: var(--color-text-subtle);
+
+  --bs-body-bg: var(--color-surface);
+  --bs-body-bg-rgb: var(--color-surface-rgb);
+  --bs-secondary-bg: var(--color-surface-muted);
+  --bs-secondary-bg-rgb: var(--color-surface-muted-rgb);
+  --bs-tertiary-bg: var(--color-bg);
+  --bs-tertiary-bg-rgb: var(--color-bg-rgb);
+
+  --bs-border-color: var(--color-border);
+  --bs-border-color-translucent: rgba(148, 163, 184, 0.16);
+  --bs-secondary-border-subtle: var(--color-border);
+
+  --bs-link-color: var(--color-primary-text);
+  --bs-link-color-rgb: 96, 165, 250;
+  --bs-link-hover-color: #93c5fd;
+  --bs-focus-ring-color: var(--color-ring);
+
+  --bs-box-shadow-sm: var(--shadow-sm);
+  --bs-box-shadow: var(--shadow-md);
+  --bs-box-shadow-lg: var(--shadow-lg);
+}
+
+/* ==========================================================================
+   Base Document & Typography Rules
+   ========================================================================== */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color var(--duration-normal) var(--ease-standard),
+              color var(--duration-normal) var(--ease-standard);
+}
+
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Typography Utilities */
+.font-serif,
+.font-heading {
+  font-family: var(--font-heading);
+}
+
+.font-sans,
+.font-body {
+  font-family: var(--font-body);
+}
+
+.text-xs {
+  font-size: 0.8125rem; /* 13px minimum readable label size */
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+}
+
+.tracking-wider {
+  letter-spacing: 0.06em;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+/* Semantic Text Color Overrides for Readable Contrast in Both Modes */
+.text-primary {
+  color: var(--color-primary-text) !important;
+}
+
+/* Preserve deep navy contrast when text-primary sits on explicit light surfaces in Dark Mode */
+.bg-white.text-primary,
+.bg-white .text-primary,
+.btn-light.text-primary,
+.btn-light .text-primary {
+  color: #1e3a8a !important;
+}
+
+.text-accent {
+  color: var(--color-accent-text) !important;
+}
+
+.text-success {
+  color: var(--color-success-text) !important;
+}
+
+.text-warning {
+  color: var(--color-warning-text) !important;
+}
+
+.text-danger {
+  color: var(--color-danger-text) !important;
+}
+
+.text-info {
+  color: var(--color-info-text) !important;
+}
+
+/* ==========================================================================
+   Component Standardization (Bootstrap 5.3 Clean Token Binding)
+   ========================================================================== */
+
+/* Buttons */
+.btn {
+  --bs-btn-border-radius: var(--radius-sm);
+  --bs-btn-font-weight: 600;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+              border-color var(--duration-fast) var(--ease-standard),
+              color var(--duration-fast) var(--ease-standard),
+              box-shadow var(--duration-fast) var(--ease-standard),
+              transform var(--duration-fast) var(--ease-standard);
+}
+
+.btn-primary {
+  --bs-btn-color: var(--color-on-primary);
+  --bs-btn-bg: var(--color-primary);
+  --bs-btn-border-color: var(--color-primary);
+  --bs-btn-hover-color: var(--color-on-primary);
+  --bs-btn-hover-bg: var(--color-primary-hover);
+  --bs-btn-hover-border-color: var(--color-primary-hover);
+  --bs-btn-focus-shadow-rgb: var(--color-primary-rgb);
+  --bs-btn-active-color: var(--color-on-primary);
+  --bs-btn-active-bg: var(--color-primary-active);
+  --bs-btn-active-border-color: var(--color-primary-active);
+  --bs-btn-disabled-color: var(--color-on-primary);
+  --bs-btn-disabled-bg: var(--color-primary);
+  --bs-btn-disabled-border-color: var(--color-primary);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--color-primary-text);
+  --bs-btn-border-color: var(--color-primary-text);
+  --bs-btn-hover-color: var(--color-on-primary);
+  --bs-btn-hover-bg: var(--color-primary);
+  --bs-btn-hover-border-color: var(--color-primary);
+  --bs-btn-focus-shadow-rgb: var(--color-primary-rgb);
+  --bs-btn-active-color: var(--color-on-primary);
+  --bs-btn-active-bg: var(--color-primary-active);
+  --bs-btn-active-border-color: var(--color-primary-active);
+}
+
+/* Hospitality Warm Gold Accent Button */
+.btn-accent {
+  --bs-btn-color: var(--color-on-accent);
+  --bs-btn-bg: var(--color-accent);
+  --bs-btn-border-color: var(--color-accent);
+  --bs-btn-hover-color: var(--color-on-accent);
+  --bs-btn-hover-bg: var(--color-accent-hover);
+  --bs-btn-hover-border-color: var(--color-accent-hover);
+  --bs-btn-focus-shadow-rgb: var(--color-accent-rgb);
+  --bs-btn-active-color: var(--color-on-accent);
+  --bs-btn-active-bg: var(--color-accent-hover);
+  --bs-btn-active-border-color: var(--color-accent-hover);
+  --bs-btn-disabled-color: var(--color-on-accent);
+  --bs-btn-disabled-bg: var(--color-accent);
+  --bs-btn-disabled-border-color: var(--color-accent);
+}
+
+.btn-success {
+  --bs-btn-color: #ffffff;
+  --bs-btn-bg: var(--color-success);
+  --bs-btn-border-color: var(--color-success);
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: var(--color-success-hover);
+  --bs-btn-hover-border-color: var(--color-success-hover);
+  --bs-btn-active-bg: var(--color-success-hover);
+  --bs-btn-active-border-color: var(--color-success-hover);
+}
+
+.btn-danger {
+  --bs-btn-color: #ffffff;
+  --bs-btn-bg: var(--color-danger);
+  --bs-btn-border-color: var(--color-danger);
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: var(--color-danger-hover);
+  --bs-btn-hover-border-color: var(--color-danger-hover);
+  --bs-btn-active-bg: var(--color-danger-hover);
+  --bs-btn-active-border-color: var(--color-danger-hover);
+}
+
+/* Luxury Gold Badge */
+.badge-luxury {
+  background-color: var(--color-accent-subtle);
+  color: var(--color-accent-text);
+  border: 1px solid var(--color-accent-border);
+  font-weight: 600;
+}
+
+/* Cards, Modals & Dropdowns */
+.card {
+  --bs-card-border-radius: var(--radius-md);
+  --bs-card-bg: var(--color-surface);
+  --bs-card-border-color: var(--color-border);
+  transition: background-color var(--duration-normal) var(--ease-standard),
+              border-color var(--duration-normal) var(--ease-standard),
+              box-shadow var(--duration-normal) var(--ease-standard),
+              transform var(--duration-normal) var(--ease-standard);
+}
+
+.surface-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.dropdown-menu,
+.modal-content {
+  background-color: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  transition: background-color var(--duration-normal) var(--ease-standard),
+              border-color var(--duration-normal) var(--ease-standard);
+}
+
+.sidebar-container,
+.navbar {
+  transition: background-color var(--duration-normal) var(--ease-standard),
+              border-color var(--duration-normal) var(--ease-standard);
+}
+
+/* Form Controls */
+.form-control,
+.form-select {
+  border-radius: var(--radius-sm);
+  border-color: var(--color-border);
+  transition: border-color var(--duration-fast) var(--ease-standard),
+              box-shadow var(--duration-fast) var(--ease-standard),
+              background-color var(--duration-fast) var(--ease-standard);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--color-ring-solid);
+  box-shadow: 0 0 0 0.2rem var(--color-ring);
+}
+
+/* Nav Pills Active Consistency */
+.nav-pills {
+  --bs-nav-pills-border-radius: var(--radius-sm);
+  --bs-nav-pills-link-active-bg: var(--color-primary);
+  --bs-nav-pills-link-active-color: var(--color-on-primary);
+}
+
+/* Dark Mode Table & Badge Safety (Ngăn bảng .table-light hoặc .bg-light lóa trắng trong Dark Mode) */
+[data-bs-theme="dark"] .table-light {
+  --bs-table-color: var(--color-text-muted);
+  --bs-table-bg: var(--color-surface-muted);
+  --bs-table-border-color: var(--color-border);
+  --bs-table-striped-bg: var(--color-surface);
+  --bs-table-hover-bg: var(--color-surface-elevated);
+}
+
+[data-bs-theme="dark"] .badge.bg-light {
+  background-color: var(--color-surface-muted) !important;
+  color: var(--color-text) !important;
+  border-color: var(--color-border) !important;
+}
+
+[data-bs-theme="dark"] .modal-footer.bg-light {
+  background-color: var(--color-surface-muted) !important;
+}
+
+/* Touch-friendly Table Action Dropdown Trigger cho iPad / Tablet */
+.table .dropdown > .btn-link {
+  min-width: 38px;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+}
+
+.table .dropdown > .btn-link:hover {
+  background-color: var(--color-surface-muted);
+  color: var(--color-primary-text) !important;
+}
+
+/* ==========================================================================
+   Accessibility: Keyboard Focus Visibility & Reduced Motion
+   ========================================================================== */
+:where(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--color-ring-solid);
+  outline-offset: 2px;
+}
+
+.form-control:focus-visible,
+.form-select:focus-visible {
+  outline: 2px solid var(--color-ring-solid);
+  outline-offset: -1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -8,34 +8,34 @@
         Tổng hợp quy tắc tính tiền, phụ thu, đổi phòng, xử lý sự cố và hoàn cọc áp dụng tại quầy.
       </p>
 
-      <!-- 4 THẺ TAB CHUYỂN ĐỔI -->
-      <ul class="nav nav-pills gap-2 border-bottom border-secondary-subtle pb-3">
+      <!-- 4 THẺ TAB CHUYỂN ĐỔI (Vuốt ngang mượt & chuẩn vùng chạm iPad) -->
+      <ul class="nav nav-pills gap-2 border-bottom border-secondary-subtle pb-3 flex-nowrap overflow-x-auto">
         <li class="nav-item">
-          <button class="nav-link fw-bold btn-sm"
+          <button class="nav-link fw-bold text-nowrap d-inline-flex align-items-center" style="min-height: 40px;"
                   :class="activeTab === 'pricing' ? 'active bg-primary text-white shadow-sm' : 'text-body-secondary bg-body-tertiary'"
                   @click="activeTab = 'pricing'">
-            <i class="fas fa-calculator me-1"></i> Tính giờ & Phụ thu
+            <i class="fas fa-calculator me-2" aria-hidden="true"></i>Tính giờ &amp; Phụ thu
           </button>
         </li>
         <li class="nav-item">
-          <button class="nav-link fw-bold btn-sm"
+          <button class="nav-link fw-bold text-nowrap d-inline-flex align-items-center" style="min-height: 40px;"
                   :class="activeTab === 'stay' ? 'active bg-primary text-white shadow-sm' : 'text-body-secondary bg-body-tertiary'"
                   @click="activeTab = 'stay'">
-            <i class="fas fa-id-card me-1"></i> Check-in & Đổi phòng
+            <i class="fas fa-id-card me-2" aria-hidden="true"></i>Check-in &amp; Đổi phòng
           </button>
         </li>
         <li class="nav-item">
-          <button class="nav-link fw-bold btn-sm"
+          <button class="nav-link fw-bold text-nowrap d-inline-flex align-items-center" style="min-height: 40px;"
                   :class="activeTab === 'incident' ? 'active bg-primary text-white shadow-sm' : 'text-body-secondary bg-body-tertiary'"
                   @click="activeTab = 'incident'">
-            <i class="fas fa-exclamation-triangle me-1"></i> Sự cố & Đền bù
+            <i class="fas fa-exclamation-triangle me-2" aria-hidden="true"></i>Sự cố &amp; Đền bù
           </button>
         </li>
         <li class="nav-item">
-          <button class="nav-link fw-bold btn-sm"
+          <button class="nav-link fw-bold text-nowrap d-inline-flex align-items-center" style="min-height: 40px;"
                   :class="activeTab === 'cancel' ? 'active bg-primary text-white shadow-sm' : 'text-body-secondary bg-body-tertiary'"
                   @click="activeTab = 'cancel'">
-            <i class="fas fa-undo-alt me-1"></i> Hủy đơn & Hoàn cọc
+            <i class="fas fa-undo-alt me-2" aria-hidden="true"></i>Hủy đơn &amp; Hoàn cọc
           </button>
         </li>
       </ul>

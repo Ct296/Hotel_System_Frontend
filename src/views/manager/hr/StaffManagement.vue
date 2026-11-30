@@ -5,8 +5,8 @@
         <h3 class="fw-bold text-body-emphasis mb-1">Hồ sơ Nhân sự (Lễ tân)</h3>
         <p class="text-body-secondary small mb-0">Quản lý danh sách nhân viên cấp Staff, cấp tài khoản và trạng thái làm việc.</p>
       </div>
-      <button @click="openCreateModal" class="btn fw-bold px-4 shadow-sm" style="background-color: #6366f1; color: white; border: none; height: 38px;">
-        <i class="fas fa-user-plus me-2"></i> THÊM NHÂN VIÊN MỚI
+      <button @click="openCreateModal" class="btn btn-primary fw-bold px-4 shadow-sm" style="min-height: 40px;">
+        <i class="fas fa-user-plus me-2" aria-hidden="true"></i>THÊM NHÂN VIÊN MỚI
       </button>
     </div>
 
@@ -20,49 +20,47 @@
     <!-- KHỐI QUẢN LÝ DANH SÁCH -->
     <div class="card border-0 shadow-sm rounded-4 bg-body-tertiary">
       
-      <!-- HEADER: THANH CÔNG CỤ -->
+      <!-- HEADER: THANH LỌC, SẮP XẾP & TÌM KIẾM TRỰC QUAN -->
       <div class="card-header bg-transparent border-bottom-0 pt-4 pb-3">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-          
-          <div class="d-flex align-items-center gap-2 flex-wrap flex-grow-1">
-            <!-- Nút Lọc Mở Rộng -->
-            <div class="dropdown">
-              <button class="btn btn-outline-secondary bg-body text-body-emphasis border-secondary-subtle px-3 shadow-sm d-flex align-items-center justify-content-center" style="height: 38px;" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <i class="fas fa-filter text-secondary"></i>
-              </button>
-              <div class="dropdown-menu shadow-lg border-0 p-3 rounded-4" style="width: 280px;">
-                <h6 class="dropdown-header fw-bold text-body-emphasis px-0 mb-2">Bộ lọc nhân sự</h6>
-                <div class="mb-3">
-                  <label class="form-label small fw-semibold text-body-secondary mb-1">Trạng thái làm việc</label>
-                  <select v-model="filterWorkingStatus" class="form-select form-select-sm bg-body">
-                    <option value="ALL">Mọi trạng thái làm</option>
-                    <option value="WORKING">Đang làm</option>
-                    <option value="RESIGNED">Đã nghỉ</option>
-                  </select>
-                </div>
-                <div class="mb-3">
-                  <label class="form-label small fw-semibold text-body-secondary mb-1">Trạng thái tài khoản</label>
-                  <select v-model="filterAccountStatus" class="form-select form-select-sm bg-body">
-                    <option value="ALL">Mọi trạng thái TK</option>
-                    <option value="ACTIVE">Đang mở</option>
-                    <option value="LOCKED">Bị khóa</option>
-                  </select>
-                </div>
-              </div>
-            </div>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h5 class="fw-bold text-body-emphasis mb-0">
+              <i class="fas fa-id-badge me-2 text-primary" aria-hidden="true"></i>Danh sách Lễ tân
+            </h5>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1 fw-semibold">
+              Hiển thị {{ filteredStaffs.length }} / {{ staffs.length }} nhân sự
+            </span>
+          </div>
+          <button v-if="searchQuery || filterWorkingStatus !== 'ALL' || filterAccountStatus !== 'ALL' || sortOption !== 'WORKING_FIRST'" @click="resetFilters" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold" type="button">
+            <i class="fas fa-rotate-left me-1" aria-hidden="true"></i>Đặt lại
+          </button>
+        </div>
 
-            <!-- Thanh tìm kiếm & Nút Làm Mới -->
-            <div class="input-group shadow-sm" style="max-width: 320px;">
-              <span class="input-group-text bg-body border-secondary-subtle text-secondary bg-transparent">
-                <i class="fas fa-search"></i>
-              </span>
-              <input type="text" v-model="searchQuery" class="form-control bg-body border-secondary-subtle border-start-0 ps-0 shadow-none text-body-emphasis" placeholder="Tìm tên hoặc mã nhân viên...">
-              <button @click="resetFilters" class="btn btn-outline-secondary bg-body border-secondary-subtle text-body-emphasis" type="button" title="Làm mới bộ lọc & tìm kiếm">
-                <i class="fas fa-sync-alt"></i>
-              </button>
-            </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <div class="input-group input-group-sm shadow-sm" style="width: 280px;">
+            <span class="input-group-text bg-body border-secondary-subtle text-secondary">
+              <i class="fas fa-search" aria-hidden="true"></i>
+            </span>
+            <input type="text" v-model="searchQuery" class="form-control bg-body border-secondary-subtle border-start-0 ps-0 shadow-none text-body-emphasis" placeholder="Tìm tên, email, SĐT hoặc mã NV...">
           </div>
 
+          <select v-model="filterWorkingStatus" class="form-select form-select-sm bg-body text-body-emphasis border-secondary-subtle w-auto shadow-sm" style="min-width: 165px;" aria-label="Lọc trạng thái làm việc">
+            <option value="ALL">Mọi trạng thái làm</option>
+            <option value="WORKING">Đang làm việc</option>
+            <option value="RESIGNED">Đã nghỉ việc</option>
+          </select>
+
+          <select v-model="filterAccountStatus" class="form-select form-select-sm bg-body text-body-emphasis border-secondary-subtle w-auto shadow-sm" style="min-width: 160px;" aria-label="Lọc trạng thái tài khoản">
+            <option value="ALL">Mọi trạng thái TK</option>
+            <option value="ACTIVE">Đang mở</option>
+            <option value="LOCKED">Bị khóa</option>
+          </select>
+
+          <select v-model="sortOption" class="form-select form-select-sm bg-body text-body-emphasis border-secondary-subtle w-auto shadow-sm" style="min-width: 185px;" aria-label="Sắp xếp nhân sự">
+            <option value="WORKING_FIRST">Ưu tiên: Đang làm việc</option>
+            <option value="NAME_ASC">Họ tên: A → Z</option>
+            <option value="NEWEST">Ngày vào làm: Mới nhất</option>
+          </select>
         </div>
       </div>
 
@@ -293,42 +291,53 @@ const form = ref({
   firstName: '', lastName: '', email: '', phone: '', password: '', gender: 'MALE', dob: ''
 })
 
-// Các biến phục vụ Bộ lọc & Tìm kiếm
+// Các biến phục vụ Bộ lọc, Tìm kiếm & Sắp xếp
 const searchQuery = ref('')
 const filterWorkingStatus = ref('ALL') // ALL, WORKING, RESIGNED
 const filterAccountStatus = ref('ALL') // ALL, ACTIVE, LOCKED
+const sortOption = ref('WORKING_FIRST')
 
-// Hàm làm mới bộ lọc (Reset button)
 const resetFilters = () => {
   searchQuery.value = ''
   filterWorkingStatus.value = 'ALL'
   filterAccountStatus.value = 'ALL'
+  sortOption.value = 'WORKING_FIRST'
 }
 
-// Computed lọc danh sách Staff
+// Computed lọc & sắp xếp danh sách Staff
 const filteredStaffs = computed(() => {
-  let result = staffs.value
+  let result = [...staffs.value]
 
-  // Lọc theo Trạng thái Làm việc
   if (filterWorkingStatus.value !== 'ALL') {
     result = result.filter(s => s.workingStatus === filterWorkingStatus.value)
   }
 
-  // Lọc theo Trạng thái Tài khoản
   if (filterAccountStatus.value !== 'ALL') {
     result = result.filter(s => s.accountStatus === filterAccountStatus.value)
   }
 
-  // Tìm kiếm theo Tên hoặc Mã
   if (searchQuery.value.trim()) {
     const q = searchQuery.value.toLowerCase().trim()
-    result = result.filter(s => 
-      s.fullName?.toLowerCase().includes(q) || 
+    result = result.filter(s =>
+      s.fullName?.toLowerCase().includes(q) ||
+      s.email?.toLowerCase().includes(q) ||
+      s.phone?.toLowerCase().includes(q) ||
       s.id?.toString().toLowerCase().includes(q)
     )
   }
 
-  return result
+  return result.sort((a, b) => {
+    if (sortOption.value === 'NAME_ASC') {
+      return (a.fullName || '').localeCompare(b.fullName || '', 'vi')
+    }
+    if (sortOption.value === 'NEWEST') {
+      return new Date(b.employmentTime || 0) - new Date(a.employmentTime || 0)
+    }
+    if (a.workingStatus !== b.workingStatus) {
+      return a.workingStatus === 'WORKING' ? -1 : 1
+    }
+    return (a.fullName || '').localeCompare(b.fullName || '', 'vi')
+  })
 })
 
 const formatDateTime = (val) => {

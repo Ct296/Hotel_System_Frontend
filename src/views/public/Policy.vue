@@ -1,42 +1,51 @@
 <template>
-  <div class="bg-body-tertiary min-vh-100 pb-5">
-    
-    <!-- BANNER CHÍNH ĐỒNG BỘ -->
-    <div class="position-relative hero-section d-flex align-items-center justify-content-center text-center text-white shadow-sm">
-      <div class="hero-overlay"></div>
-      <div class="container py-4 position-relative z-2">
-        <h1 class="fw-bold text-uppercase mb-3 font-serif display-4 text-shadow-sm">Chính sách & Điều khoản Pháp lý</h1>
-        <p class="lead mb-0 opacity-75 text-shadow-sm">Văn bản áp dụng chính thức tại Hệ thống Khách sạn ITHotel — Cập nhật: Tháng 11/2026</p>
+  <div class="public-page min-vh-100 pb-5">
+    <!-- BANNER ĐẦU TRANG -->
+    <section class="position-relative hero-section d-flex align-items-center justify-content-center text-center text-white">
+      <div class="hero-overlay" aria-hidden="true"></div>
+      <div class="container position-relative z-2 px-3">
+        <span class="hero-eyebrow d-inline-flex align-items-center text-uppercase tracking-wider mb-2 px-3 py-1 rounded-pill">
+          Quy định chính thức
+        </span>
+        <h1 class="hero-title fw-bold mb-2 font-serif">Chính Sách &amp; Điều Khoản</h1>
+        <p class="hero-subtitle mb-0 mx-auto">Văn bản áp dụng chính thức tại Hệ thống Khách sạn ITHotel — Cập nhật: 11/2026</p>
       </div>
-    </div>
+    </section>
 
-    <div class="container my-5">
+    <div class="container px-3 my-4 my-md-5">
+      <!-- Mục lục cuộn ngang nhanh trên Điện thoại / Tablet (< 992px) -->
+      <nav class="mobile-policy-toc d-flex d-lg-none gap-2 pb-2 mb-3" aria-label="Mục lục nhanh">
+        <a class="toc-chip" href="#dieu-khoan">Điều 1. Chung</a>
+        <a class="toc-chip" href="#dat-phong">Điều 2. Đặt phòng</a>
+        <a class="toc-chip" href="#huy-phong">Điều 3. Hủy phòng</a>
+        <a class="toc-chip" href="#phu-thu">Điều 4. Phụ thu</a>
+        <a class="toc-chip" href="#bao-mat">Điều 5. Bảo mật &amp; AI</a>
+        <router-link class="toc-chip toc-chip-accent" to="/business-license">Giấy phép KD</router-link>
+      </nav>
+
       <div class="row g-4">
-        
-        <!-- Sidebar - Sticky TOC -->
+        <!-- Sidebar - Sticky TOC (Desktop) -->
         <div class="col-lg-3 d-none d-lg-block">
-          <div class="sticky-top" style="top: 100px; z-index: 10;">
-            <div class="card border-0 shadow-sm rounded-4 bg-body">
-              <div class="card-body p-4">
-                <h6 class="fw-bold text-uppercase mb-3 text-body-secondary small font-serif">Danh mục văn bản</h6>
-                <nav class="nav flex-column policy-toc small">
-                  <a class="nav-link text-body-emphasis fw-semibold px-0 py-2 border-bottom border-secondary-subtle" href="#dieu-khoan">Điều 1. Điều khoản dịch vụ chung</a>
-                  <a class="nav-link text-body-emphasis fw-semibold px-0 py-2 border-bottom border-secondary-subtle" href="#dat-phong">Điều 2. Quy định Đặt & Nhận phòng</a>
-                  <a class="nav-link text-body-emphasis fw-semibold px-0 py-2 border-bottom border-secondary-subtle" href="#huy-phong">Điều 3. Chính sách Hủy phòng & Hoàn cọc</a>
-                  <a class="nav-link text-body-emphasis fw-semibold px-0 py-2 border-bottom border-secondary-subtle" href="#phu-thu">Điều 4. Chính sách Phụ thu Lưu trú</a>
-                  <a class="nav-link text-body-emphasis fw-semibold px-0 py-2 border-bottom border-secondary-subtle" href="#bao-mat">Điều 5. Bảo mật Dữ liệu & AI</a>
-                  <router-link class="nav-link text-primary fw-bold px-0 py-2 mt-1" to="/business-license">
-                    <i class="fas fa-certificate me-1"></i> Hồ sơ & Giấy phép kinh doanh
-                  </router-link>
-                </nav>
-              </div>
+          <div class="sticky-top" style="top: 84px; z-index: 10;">
+            <div class="surface-card p-4">
+              <h6 class="fw-bold text-uppercase mb-3 text-body-secondary text-xs tracking-wider">Danh mục văn bản</h6>
+              <nav class="nav flex-column policy-toc small">
+                <a class="nav-link text-body-emphasis fw-semibold py-2 border-bottom border-secondary-subtle" href="#dieu-khoan">Điều 1. Điều khoản dịch vụ chung</a>
+                <a class="nav-link text-body-emphasis fw-semibold py-2 border-bottom border-secondary-subtle" href="#dat-phong">Điều 2. Quy định Đặt &amp; Nhận phòng</a>
+                <a class="nav-link text-body-emphasis fw-semibold py-2 border-bottom border-secondary-subtle" href="#huy-phong">Điều 3. Chính sách Hủy phòng &amp; Hoàn cọc</a>
+                <a class="nav-link text-body-emphasis fw-semibold py-2 border-bottom border-secondary-subtle" href="#phu-thu">Điều 4. Chính sách Phụ thu Lưu trú</a>
+                <a class="nav-link text-body-emphasis fw-semibold py-2 border-bottom border-secondary-subtle" href="#bao-mat">Điều 5. Bảo mật Dữ liệu &amp; AI</a>
+                <router-link class="nav-link text-primary fw-bold py-2 mt-1" to="/business-license">
+                  <i class="fas fa-certificate me-1" aria-hidden="true"></i>Hồ sơ &amp; Giấy phép kinh doanh
+                </router-link>
+              </nav>
             </div>
           </div>
         </div>
 
         <!-- Main Content -->
-        <div class="col-lg-9">
-          <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 policy-content bg-body">
+        <div class="col-12 col-lg-9">
+          <div class="surface-card p-3 p-sm-4 p-md-5 policy-content">
             
             <p class="lead text-body-secondary mb-4" style="font-size: 1rem;">
               Văn bản này quy định quyền và nghĩa vụ pháp lý giữa <strong>Công ty Cổ phần Dịch vụ Lưu trú IT Group (Đơn vị chủ quản Khách sạn ITHotel)</strong> và <strong>Khách hàng sử dụng dịch vụ</strong>. Việc quý khách khởi tạo đơn đặt phòng trực tuyến hoặc làm thủ tục nhận phòng trực tiếp tại quầy đồng nghĩa với việc xác nhận đã đọc, hiểu rõ và cam kết tuân thủ toàn bộ các điều khoản dưới đây.
@@ -136,41 +145,82 @@ onMounted(() => scrollToHash())
 </script>
 
 <style scoped>
+.public-page {
+  background-color: var(--color-bg);
+}
 .hero-section {
-  min-height: auto;
-  padding: 120px 0;
+  padding: 2.75rem 0 3.5rem;
   background: url('https://images.unsplash.com/photo-1542314831-c6a4d1409e1c?auto=format&fit=crop&w=1920&q=80') center center / cover no-repeat;
+}
+@media (min-width: 768px) {
+  .hero-section {
+    padding: 4.5rem 0 5.25rem;
+  }
 }
 .hero-overlay {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.75));
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.5) 0%, rgba(15, 23, 42, 0.82) 100%);
   z-index: 1;
 }
-.text-shadow-sm {
-  text-shadow: 0 4px 12px rgba(0,0,0,0.5);
+.hero-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  background-color: rgba(254, 243, 199, 0.16);
+  color: #fde68a;
+  border: 1px solid rgba(253, 230, 138, 0.45);
 }
-.font-serif {
-  font-family: 'Playfair Display', serif !important;
+.hero-title {
+  font-size: clamp(1.65rem, 4.8vw, 2.65rem);
+  text-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+.hero-subtitle {
+  max-width: 580px;
+  font-size: clamp(0.9rem, 2vw, 1.05rem);
+  color: rgba(248, 250, 252, 0.88);
+}
+.mobile-policy-toc {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mobile-policy-toc::-webkit-scrollbar {
+  display: none;
+}
+.toc-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.toc-chip-accent {
+  background-color: var(--color-primary-subtle);
+  color: var(--color-primary-text);
 }
 .policy-toc .nav-link {
-  transition: all 0.2s ease;
+  transition: all var(--duration-fast) var(--ease-standard);
   border-left: 3px solid transparent;
   padding-left: 12px !important;
 }
 .policy-toc .nav-link:hover {
-  background-color: var(--bs-secondary-bg);
-  color: #0d6efd !important;
-  border-left-color: #0d6efd;
+  background-color: var(--color-surface-muted);
+  color: var(--color-primary-text) !important;
+  border-left-color: var(--color-primary);
 }
 .policy-content section {
-  scroll-margin-top: 100px;
+  scroll-margin-top: 90px;
 }
-.policy-content p, .policy-content li {
-  font-size: 0.98rem;
-  line-height: 1.8;
+.policy-content p,
+.policy-content li {
+  font-size: 0.96rem;
+  line-height: 1.75;
 }
 </style>

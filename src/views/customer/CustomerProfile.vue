@@ -1,298 +1,546 @@
 <template>
-  <div class="customer-profile-page min-vh-100">
-    <div class="customer-profile-mobile-backdrop" :class="{ 'is-open': mobileMenuOpen }" @click="mobileMenuOpen = false"></div>
+  <div class="customer-profile-page">
+    <!-- TRẠNG THÁI TẢI -->
+    <div v-if="isLoading" class="d-flex align-items-center justify-content-center py-5" style="min-height: 60vh;">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Đang tải...</span>
+      </div>
+    </div>
 
-    <div class="customer-profile-layout">
-      <!-- SIDEBAR -->
-      <aside class="customer-profile-sidebar" :class="{ 'is-open': mobileMenuOpen }">
-        <div class="customer-profile-brand">
-          <span class="customer-profile-brand-icon"><i class="fas fa-hotel"></i></span>
-          <div>
-            <h2 class="customer-profile-brand-title">ITHotel</h2>
-            <p class="customer-profile-brand-subtitle">Khách hàng</p>
+    <!-- KHUNG SPLIT-PANE: CỘT TRÁI ĐỨNG YÊN TUYỆT ĐỐI, CỘT PHẢI CUỘN ĐỘC LẬP TRÊN DESKTOP -->
+    <div v-else class="profile-split-shell">
+      <!-- ===================================================================
+           CỘT TRÁI: SIDEBAR HỒ SƠ ĐỨNG YÊN (Trên Mobile chuyển thành thẻ gọn + Tab ngang)
+           =================================================================== -->
+      <aside class="profile-sidebar-pane" aria-label="Điều hướng hồ sơ cá nhân">
+        <!-- Thẻ nhận diện thành viên -->
+        <div class="profile-user-summary p-3 mb-3">
+          <div class="d-flex d-lg-block align-items-center gap-3 text-start text-lg-center">
+            <img
+              :src="getImageUrl(currentUser.avatar)"
+              @error="handleImageError"
+              alt="Ảnh đại diện khách hàng"
+              class="profile-avatar rounded-circle object-fit-cover flex-shrink-0 mx-lg-auto mb-lg-3"
+            >
+            <div class="min-w-0 flex-grow-1">
+              <h1 class="fs-6 fw-bold text-body-emphasis mb-1 text-truncate">
+                {{ currentUser.lastName }} {{ currentUser.firstName }}
+              </h1>
+              <p class="text-body-secondary small mb-2 text-truncate">{{ currentUser.email }}</p>
+              <span class="badge badge-luxury rounded-pill px-3 py-1">
+                <i class="fas fa-crown me-1" aria-hidden="true"></i>Hạng {{ nextTierProgress.currentTierName }}
+              </span>
+            </div>
           </div>
         </div>
 
-        <div class="customer-profile-user-card">
-          <img :src="getImageUrl(currentUser.avatar)" @error="handleImageError" alt="Avatar" class="customer-profile-user-avatar">
-          <h3 class="customer-profile-user-name">{{ currentUser.lastName }} {{ currentUser.firstName }}</h3>
-          <p class="customer-profile-user-email">{{ currentUser.email }}</p>
-          <div class="customer-profile-user-tier">
-            <i class="fas fa-crown"></i>
-            <span>Hạng: {{ nextTierProgress.currentTierName }}</span>
-          </div>
-        </div>
-
-        <nav class="customer-profile-nav">
-          <button type="button" class="customer-profile-nav-btn" :class="{ 'is-active': activeTab === 'membership' }" @click="switchTab('membership')">
-            <i class="fas fa-medal"></i><span>Hạng thành viên</span>
-          </button>
-          
-          <button type="button" class="customer-profile-nav-btn" :class="{ 'is-active': activeTab === 'overview' }" @click="switchTab('overview')">
-            <i class="fas fa-id-card"></i><span>Thông tin cá nhân</span>
+        <!-- Thanh Tab điều hướng -->
+        <nav class="profile-tab-nav" role="tablist" aria-label="Danh mục hồ sơ khách hàng">
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="activeTab === 'membership'"
+            class="profile-tab-btn"
+            :class="{ 'is-active': activeTab === 'membership' }"
+            @click="switchTab('membership')"
+          >
+            <i class="fas fa-medal profile-tab-icon" aria-hidden="true"></i>
+            <span>Hạng thành viên</span>
           </button>
 
-          <button type="button" class="customer-profile-nav-btn" :class="{ 'is-active': activeTab === 'bookings' }" @click="switchTab('bookings')">
-            <i class="fas fa-file-invoice-dollar"></i><span>Booking & Hóa đơn</span>
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="activeTab === 'bookings'"
+            class="profile-tab-btn"
+            :class="{ 'is-active': activeTab === 'bookings' }"
+            @click="switchTab('bookings')"
+          >
+            <i class="fas fa-file-invoice-dollar profile-tab-icon" aria-hidden="true"></i>
+            <span>Đặt phòng &amp; HĐ</span>
+            <span v-if="rentals.length > 0" class="badge rounded-pill ms-auto tab-count-pill">
+              {{ rentals.length }}
+            </span>
           </button>
 
-          <router-link to="/customer/settings" class="customer-profile-nav-link border-top border-light border-opacity-10 mt-2 pt-3">
-            <i class="fas fa-cog"></i><span>Cài đặt hệ thống</span>
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="activeTab === 'overview'"
+            class="profile-tab-btn"
+            :class="{ 'is-active': activeTab === 'overview' }"
+            @click="switchTab('overview')"
+          >
+            <i class="fas fa-id-card profile-tab-icon" aria-hidden="true"></i>
+            <span>Thông tin cá nhân</span>
+          </button>
+
+          <hr class="my-2 d-none d-lg-block border-secondary-subtle w-100">
+
+          <router-link to="/customer/settings" class="profile-tab-btn text-decoration-none">
+            <i class="fas fa-sliders-h profile-tab-icon" aria-hidden="true"></i>
+            <span>Chỉnh sửa &amp; Cài đặt</span>
           </router-link>
 
-          <router-link to="/home" class="customer-profile-nav-link">
-            <i class="fas fa-house"></i><span>Về trang chủ</span>
-          </router-link>
-
-          <div class="customer-profile-logout-form">
-            <button @click.prevent="logout">
-              <i class="fas fa-right-from-bracket"></i><span>Đăng xuất</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            class="profile-tab-btn text-danger d-none d-lg-flex mt-auto"
+            @click="logout"
+          >
+            <i class="fas fa-sign-out-alt profile-tab-icon text-danger" aria-hidden="true"></i>
+            <span>Đăng xuất</span>
+          </button>
         </nav>
       </aside>
 
-      <!-- MAIN CONTENT -->
-      <main class="customer-profile-main">
-        <div class="customer-profile-mobile-topbar">
-          <button type="button" class="customer-profile-mobile-toggle" @click="mobileMenuOpen = !mobileMenuOpen">
-            <i class="fas fa-bars"></i>
-          </button>
-          <router-link class="customer-profile-mobile-home" to="/home"><i class="fas fa-house me-1"></i>Trang chủ</router-link>
-        </div>
-
-        <div v-if="isLoading" class="text-center py-5"><div class="spinner-border text-primary" role="status"></div></div>
-
-        <div v-else class="customer-profile-content-wrapper">
-          <!-- Alerts -->
-          <div class="customer-profile-alerts">
-            <div v-if="notification.message" :class="`alert alert-${notification.type} shadow-sm fw-bold alert-dismissible fade show`">
-              <i :class="notification.type === 'success' ? 'fas fa-check-circle me-1' : 'fas fa-exclamation-triangle me-1'"></i>
-              {{ notification.message }}
-              <button type="button" class="btn-close" @click="notification.message = ''"></button>
-            </div>
+      <!-- ===================================================================
+           CỘT PHẢI: VÙNG NỘI DUNG CUỘN ĐỘC LẬP
+           =================================================================== -->
+      <section class="profile-main-pane">
+        <div class="profile-main-inner">
+          <!-- Thông báo -->
+          <div v-if="notification.message" :class="`alert alert-${notification.type} shadow-sm fw-semibold alert-dismissible fade show mb-3`" role="alert">
+            <i :class="notification.type === 'success' ? 'fas fa-check-circle me-1' : 'fas fa-exclamation-triangle me-1'" aria-hidden="true"></i>
+            {{ notification.message }}
+            <button type="button" class="btn-close" @click="notification.message = ''" aria-label="Đóng thông báo"></button>
           </div>
 
-          <!-- TAB 0: HẠNG THÀNH VIÊN -->
-          <section v-if="activeTab === 'membership'" class="customer-profile-pane is-active">
-            <div class="tier-banner rounded-4 shadow-sm text-white p-4 mb-4 position-relative overflow-hidden">
+          <!-- ==================== TAB 1: HẠNG THÀNH VIÊN ==================== -->
+          <div v-if="activeTab === 'membership'">
+            <!-- Banner tổng quan Hạng hiện tại (Đã sửa watermark vương miện mờ tinh tế, không đè chữ) -->
+            <div class="tier-banner rounded-4 text-white p-4 mb-3 position-relative overflow-hidden">
+              <i class="fas fa-crown tier-bg-watermark" aria-hidden="true"></i>
+
               <div class="position-relative z-1">
                 <div class="d-flex align-items-center mb-2">
-                  <i class="fas fa-user-shield me-2 opacity-75"></i> 
-                  <span class="small fw-semibold text-uppercase tracking-wider opacity-75">Thành viên ITHotel</span>
+                  <i class="fas fa-gem me-2 text-warning" aria-hidden="true"></i>
+                  <span class="text-xs fw-bold text-uppercase tracking-wider banner-muted-text">Đặc quyền Thành viên ITHotel</span>
                 </div>
-                <h2 class="fw-bold mb-3">{{ nextTierProgress.currentTierName }}</h2>
-                <p class="mb-3 opacity-75 small">Chu kỳ tính điểm tự động bắt đầu từ hóa đơn đầu tiên.</p>
-                
-                <div class="d-flex justify-content-between border-top border-light border-opacity-25 pt-3">
+                <h2 class="font-serif fw-bold mb-1 fs-2">{{ nextTierProgress.currentTierName }}</h2>
+                <p class="mb-3 banner-muted-text small">Chi tiêu được cộng dồn tự động từ các hóa đơn lưu trú hoàn tất.</p>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 pt-3 tier-banner-divider">
                   <div>
-                    <div class="small opacity-75 mb-1">Chi tiêu tích lũy</div>
-                    <h5 class="fw-bold mb-0">{{ formatPrice(nextTierProgress.totalSpending) }}</h5>
+                    <div class="text-xs banner-muted-text mb-1">Chi tiêu tích lũy</div>
+                    <div class="h4 fw-bold mb-0 text-white">{{ formatPrice(nextTierProgress.totalSpending) }}</div>
                   </div>
-                  <div class="text-end">
-                    <div class="small opacity-75 mb-1">Trạng thái</div>
-                    <h6 class="fw-bold mb-0 text-uppercase text-warning">Active</h6>
+                  <div class="text-start text-sm-end">
+                    <div class="text-xs banner-muted-text mb-1">Trạng thái thẻ</div>
+                    <span class="status-active-pill d-inline-flex align-items-center gap-1 rounded-pill px-3 py-1 fw-bold small">
+                      <span class="active-dot" aria-hidden="true"></span>
+                      <span>Đang hoạt động</span>
+                    </span>
                   </div>
                 </div>
               </div>
-              <i class="fas fa-gem position-absolute text-white opacity-10 tier-bg-icon"></i>
             </div>
 
-            <div class="card border-0 shadow-sm rounded-4 mb-4 bg-body-tertiary">
-              <div class="card-body p-3">
-                <div class="d-flex justify-content-between mb-2">
-                  <span class="fw-bold text-body-emphasis small">Hành trình đến hạng <span class="text-primary">{{ nextTierProgress.nextTierName || 'Tối đa' }}</span></span>
-                  <span class="fw-bold text-primary small">{{ nextTierProgress.percent }}%</span>
-                </div>
-                <div class="progress mb-2 bg-secondary-subtle" style="height: 10px;">
-                  <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary rounded-pill" role="progressbar" :style="{ width: nextTierProgress.percent + '%' }"></div>
-                </div>
-                <p v-if="nextTierProgress.nextTier" class="text-body-secondary small mb-0" style="font-size: 0.8rem;">
-                  Cần tích lũy thêm <strong>{{ formatPrice(nextTierProgress.neededAmount) }}</strong> để thăng hạng <strong>{{ nextTierProgress.nextTierName }}</strong>.
+            <!-- Thanh tiến trình thăng hạng -->
+            <div class="surface-card p-3 p-md-4 mb-4">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-bold text-body-emphasis small">
+                  Tiến trình lên hạng <span class="text-primary">{{ nextTierProgress.nextTierName || 'Cao nhất' }}</span>
+                </span>
+                <span class="fw-bold text-primary small">{{ nextTierProgress.percent }}%</span>
+              </div>
+              <div class="progress mb-2" style="height: 10px; background-color: var(--color-surface-muted);">
+                <div
+                  class="progress-bar bg-primary rounded-pill"
+                  role="progressbar"
+                  :style="{ width: nextTierProgress.percent + '%' }"
+                  :aria-valuenow="nextTierProgress.percent"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                ></div>
+              </div>
+              <p v-if="nextTierProgress.nextTier" class="text-body-secondary small mb-0">
+                Tích lũy thêm <strong class="text-body-emphasis">{{ formatPrice(nextTierProgress.neededAmount) }}</strong> để mở khóa quyền lợi hạng <strong>{{ nextTierProgress.nextTierName }}</strong>.
+              </p>
+              <p v-else class="text-success fw-bold small mb-0">
+                <i class="fas fa-medal me-1" aria-hidden="true"></i>Chúc mừng! Bạn đã đạt hạng thành viên cao nhất của ITHotel.
+              </p>
+            </div>
+
+            <!-- DẢI THẺ HẠNG THÀNH VIÊN NẰM NGANG (PHONG CÁCH GÓI CHATGPT - DỮ LIỆU 100% TỪ CSDL) -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+              <div>
+                <h3 class="fs-5 fw-bold text-body-emphasis mb-0">Các gói Hạng thành viên &amp; Đặc quyền</h3>
+                <p class="text-body-secondary small mb-0">
+                  So sánh quyền lợi tích lũy qua {{ allTiers.length || 0 }} cấp bậc thành viên trong hệ thống
                 </p>
-                <p v-else class="text-success fw-bold small mb-0"><i class="fas fa-medal me-1"></i> Đã đạt hạng cao nhất!</p>
+              </div>
+              <!-- Nút trượt ngang tiện lợi -->
+              <div v-if="allTiers.length > 0" class="d-flex align-items-center gap-2">
+                <button
+                  type="button"
+                  class="btn tier-scroll-btn d-inline-flex align-items-center justify-content-center"
+                  @click="scrollTiers(-1)"
+                  aria-label="Cuộn sang trái xem hạng trước"
+                >
+                  <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                </button>
+                <button
+                  type="button"
+                  class="btn tier-scroll-btn d-inline-flex align-items-center justify-content-center"
+                  @click="scrollTiers(1)"
+                  aria-label="Cuộn sang phải xem hạng cao hơn"
+                >
+                  <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                </button>
               </div>
             </div>
 
-            <h6 class="fw-bold text-body-emphasis mb-3 mt-4">Khám phá các hạng thành viên</h6>
-            <div class="row g-3">
-              <div v-for="tier in allTiers" :key="tier.id" class="col-md-6 col-xl-4">
-                <div class="card border-0 shadow-sm rounded-4 h-100 tier-info-card bg-body-tertiary" :class="{'border-primary border-2 shadow': nextTierProgress.currentTierName === tier.name}">
-                  <div class="card-body p-3">
-                    <i class="fas fa-gem fs-4 mb-2" :class="getTierColor(tier.name)"></i>
-                    <h6 class="fw-bold mb-1 text-body-emphasis">{{ tier.name }}</h6>
-                    <p class="small text-body-secondary mb-2" style="font-size: 0.8rem;">{{ tier.condition === 0 ? 'Mặc định' : 'Từ ' + formatPrice(tier.condition) }}</p>
-                    <ul class="list-unstyled mb-0 text-body-secondary" style="font-size: 0.8rem;">
-                      <li class="mb-1"><i class="fas fa-check text-success me-1"></i> {{ tier.benefit }}</li>
-                      <li v-if="tier.discount > 0"><i class="fas fa-check text-success me-1"></i> Giảm {{ tier.discount }}% giá phòng</li>
-                    </ul>
+            <div v-if="allTiers.length === 0" class="surface-card p-4 text-center text-body-secondary small">
+              <i class="fas fa-database me-2" aria-hidden="true"></i>Chưa tải được danh sách cấu hình hạng thẻ từ cơ sở dữ liệu.
+            </div>
+
+            <div v-else class="tier-plans-track pb-3" ref="tierTrackRef">
+              <article
+                v-for="(tier, idx) in allTiers"
+                :key="tier.id"
+                class="tier-plan-wrapper"
+                :class="{
+                  'is-current-plan': isCurrentTier(tier),
+                  'is-next-plan': isNextTier(tier)
+                }"
+              >
+                <!-- Ruy-băng đỉnh thẻ (Giống gói Business nổi bật của ChatGPT) -->
+                <div v-if="isCurrentTier(tier)" class="plan-top-ribbon ribbon-current">
+                  <i class="fas fa-check-circle me-1" aria-hidden="true"></i>Hạng thẻ hiện tại của bạn
+                </div>
+                <div v-else-if="isNextTier(tier)" class="plan-top-ribbon ribbon-next">
+                  <i class="fas fa-bolt me-1" aria-hidden="true"></i>Mục tiêu thăng hạng tiếp theo
+                </div>
+                <div v-else class="plan-top-spacer" aria-hidden="true"></div>
+
+                <!-- Thân thẻ dọc kiểu Pricing Plan -->
+                <div class="tier-plan-card d-flex flex-column flex-grow-1 p-4">
+                  <!-- Tên hạng từ CSDL -->
+                  <div class="d-flex align-items-center justify-content-between mb-1">
+                    <h4 class="plan-headline fw-bold text-body-emphasis mb-0 d-flex align-items-center gap-2">
+                      <i class="fas fa-gem" :class="getTierColor(tier.name)" aria-hidden="true"></i>
+                      <span>Hạng {{ tier.name }}</span>
+                    </h4>
+                    <span v-if="Number(tier.discount) >= 15" class="badge badge-luxury rounded-pill">VIP</span>
                   </div>
-                </div>
-              </div>
-            </div>
-          </section>
 
-          <!-- TAB 1: THÔNG TIN CÁ NHÂN -->
-          <section v-if="activeTab === 'overview'" class="customer-profile-pane is-active">
-            <div class="card border-0 shadow-sm rounded-4 bg-body-tertiary p-3 p-md-4">
-              <h5 class="fw-bold mb-4 text-body-emphasis border-bottom pb-2">Thông tin cá nhân</h5>
-              <div class="row g-3">
-                <div class="col-md-6"><label class="customer-profile-field-label">Họ và tên</label><div class="customer-profile-readonly">{{ currentUser.lastName }} {{ currentUser.firstName }}</div></div>
-                <div class="col-md-6"><label class="customer-profile-field-label">Email</label><div class="customer-profile-readonly">{{ currentUser.email }}</div></div>
-                <div class="col-md-6"><label class="customer-profile-field-label">Số điện thoại</label><div class="customer-profile-readonly">{{ currentUser.phoneNumber || 'Chưa cập nhật' }}</div></div>
-                <div class="col-md-6"><label class="customer-profile-field-label">CCCD / Hộ chiếu</label><div class="customer-profile-readonly">{{ currentUser.pid || 'Chưa cập nhật' }}</div></div>
-                <div class="col-md-6"><label class="customer-profile-field-label">Quốc tịch</label><div class="customer-profile-readonly">{{ currentUser.nationality || 'Chưa cập nhật' }}</div></div>
-                <div class="col-md-6"><label class="customer-profile-field-label">Giới tính</label><div class="customer-profile-readonly">{{ getGenderLabel(currentUser.sex) }}</div></div>
-                <div class="col-md-6"><label class="customer-profile-field-label">Ngày sinh</label><div class="customer-profile-readonly">{{ formatDateOnly(currentUser.dateOfBirth) }}</div></div>
-              </div>
-            </div>
-          </section>
+                  <p class="text-body-secondary small mb-3">
+                    {{ Number(tier.condition) <= 0 ? 'Mở khóa mặc định khi đăng ký tài khoản' : `Chi tiêu tích lũy từ ${formatPrice(tier.condition)}` }}
+                  </p>
 
-          <!-- TAB 2: GỘP BOOKING / THUÊ PHÒNG & HÓA ĐƠN THANH TOÁN -->
-          <section v-if="activeTab === 'bookings'" class="customer-profile-pane is-active">
-            <div class="card border-0 shadow-sm rounded-4 bg-body-tertiary p-3 p-md-4">
-              <!-- Header + Bộ lọc & Tìm kiếm -->
-              <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 border-bottom pb-3">
-                <div>
-                  <h5 class="fw-bold mb-1 text-body-emphasis">
-                    <i class="fas fa-file-invoice-dollar text-primary me-2"></i>Lịch sử Đặt phòng & Hóa đơn
-                  </h5>
-                  <p class="small text-body-secondary mb-0">Tra cứu thông tin phòng, khách lưu trú, hóa đơn và lịch sử giao dịch của từng chuyến đi.</p>
-                </div>
-
-                <!-- Thanh tìm kiếm & Lọc trạng thái -->
-                <div class="d-flex flex-wrap gap-2 align-items-center">
-                  <select v-model="statusFilter" class="form-select form-select-sm bg-body border-secondary-subtle fw-semibold" style="width: 150px;">
-                    <option value="ALL">Tất cả trạng thái</option>
-                    <option value="PENDING">Chờ cọc</option>
-                    <option value="CONFIRMED">Đã chốt cọc</option>
-                    <option value="STAYING">Đang ở</option>
-                    <option value="COMPLETED">Đã hoàn tất</option>
-                    <option value="CANCELLED">Đã hủy</option>
-                  </select>
-
-                  <div class="input-group input-group-sm shadow-sm" style="width: 280px;">
-                    <span class="input-group-text bg-body border-secondary-subtle"><i class="fas fa-search text-secondary"></i></span>
-                    <input type="text" v-model="searchQuery" class="form-control bg-body border-secondary-subtle" 
-                           placeholder="Tìm mã đơn, phòng, khách, mã HĐ...">
-                    <button v-if="searchQuery" class="btn btn-outline-secondary border-secondary-subtle" type="button" @click="searchQuery = ''">
-                      <i class="fas fa-times"></i>
-                    </button>
+                  <!-- Nút trạng thái hình viên thuốc (Giống "Gói đang dùng" / "Nhận ưu đãi" trên ChatGPT) -->
+                  <div class="mb-4">
+                    <div v-if="isCurrentTier(tier)" class="plan-pill-btn pill-current w-100">
+                      <i class="fas fa-check me-2" aria-hidden="true"></i>Hạng đang áp dụng
+                    </div>
+                    <router-link v-else-if="isNextTier(tier)" to="/rooms" class="btn btn-primary rounded-pill w-100 fw-bold py-2">
+                      <i class="fas fa-wand-magic-sparkles me-2" aria-hidden="true"></i>Đặt phòng thăng hạng
+                    </router-link>
+                    <div v-else-if="isUnlockedTier(tier)" class="plan-pill-btn pill-unlocked w-100">
+                      <i class="fas fa-unlock me-2" aria-hidden="true"></i>Đã vượt qua mốc này
+                    </div>
+                    <div v-else class="plan-pill-btn pill-locked w-100">
+                      Cần thêm {{ formatPrice(Math.max(0, Number(tier.condition) - nextTierProgress.totalSpending)) }}
+                    </div>
                   </div>
+
+                  <!-- Con số Ưu đãi lớn & Hộp điều kiện chi tiêu từ CSDL -->
+                  <div class="plan-rate-box p-3 mb-4">
+                    <div class="d-flex align-items-baseline gap-1 mb-1">
+                      <span class="plan-discount-num fw-bold text-body-emphasis">
+                        {{ Number(tier.discount) > 0 ? `-${formatDiscount(tier.discount)}%` : '0%' }}
+                      </span>
+                      <span class="text-body-secondary small">/ giá thuê phòng</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top small">
+                      <span class="text-body-secondary">Mốc tích lũy:</span>
+                      <strong class="text-primary">{{ Number(tier.condition) <= 0 ? '0 đ (Mặc định)' : formatPrice(tier.condition) }}</strong>
+                    </div>
+                  </div>
+
+                  <!-- Khung kế thừa quyền lợi cấp trước + Danh sách quyền lợi mới từ CSDL -->
+                  <div v-if="idx === 0" class="text-xs fw-bold text-uppercase tracking-wider text-body-secondary mb-2">
+                    Quyền lợi khởi đầu
+                  </div>
+                  <div v-else class="plan-inherit-box d-flex align-items-start gap-2 p-2 px-3 mb-3 small">
+                    <i class="fas fa-layer-group mt-1 flex-shrink-0" aria-hidden="true"></i>
+                    <span>
+                      Được hưởng <strong>mọi quyền lợi hạng {{ allTiers[idx - 1].name }}</strong>, cùng các quyền lợi mới:
+                    </span>
+                  </div>
+
+                  <ul class="list-unstyled mb-0 d-flex flex-column gap-2 flex-grow-1">
+                    <li v-if="Number(tier.discount) > 0" class="d-flex align-items-start gap-2 small">
+                      <i class="fas fa-percent plan-perk-icon mt-1 flex-shrink-0" aria-hidden="true"></i>
+                      <span class="fw-semibold text-body-emphasis">
+                        Giảm trực tiếp {{ formatDiscount(tier.discount) }}% đơn giá thuê phòng
+                      </span>
+                    </li>
+                    <li v-for="(perkText, pIdx) in parseTierBenefits(tier.benefit)" :key="pIdx" class="d-flex align-items-start gap-2 small">
+                      <i :class="idx > 0 ? 'fas fa-plus-circle' : 'fas fa-check-circle'" class="plan-perk-icon mt-1 flex-shrink-0" aria-hidden="true"></i>
+                      <span class="text-body-secondary">{{ perkText }}</span>
+                    </li>
+                    <li v-if="Number(tier.discount) <= 0 && parseTierBenefits(tier.benefit).length === 0" class="text-body-secondary small fst-italic">
+                      Chưa cập nhật mô tả quyền lợi bổ sung.
+                    </li>
+                  </ul>
                 </div>
-              </div>
-
-              <div v-if="filteredRentals.length === 0" class="customer-profile-empty text-center py-4">
-                <span v-if="searchQuery || statusFilter !== 'ALL'">Không tìm thấy đơn đặt phòng nào khớp với bộ lọc hiện tại.</span>
-                <span v-else>Chưa có lượt đặt phòng hoặc thuê phòng nào.</span>
-              </div>
-
-              <div v-else class="customer-profile-table-wrap">
-                <table class="table table-bordered table-hover align-middle customer-profile-table mb-0">
-                  <thead class="table-secondary">
-                    <tr>
-                      <th>Mã đơn</th>
-                      <th>Phòng & Khách đại diện</th>
-                      <th>Thời gian lưu trú</th>
-                      <th class="text-end">Tổng đã thanh toán</th>
-                      <th class="text-center">Trạng thái</th>
-                      <th class="text-end px-3">Thao tác</th>
-                    </tr>
-                  </thead>
-                  <tbody class="small bg-body">
-                    <tr v-for="r in filteredRentals" :key="r.id">
-                      <td>
-                        <div class="fw-bold text-primary">{{ r.id }}</div>
-                        <span class="badge mt-1" :class="r.isBooking ? 'bg-info-subtle text-info-emphasis border border-info-subtle' : 'bg-secondary-subtle text-secondary border'">
-                          {{ r.isBooking ? 'Đặt online' : 'Tại quầy' }}
-                        </span>
-                      </td>
-                      <td>
-                        <div v-if="r.rentalDetails && r.rentalDetails.length > 0">
-                          <div v-for="(d, i) in r.rentalDetails" :key="i" class="mb-1">
-                            <span class="badge bg-secondary me-1">P.{{ d.room?.name || 'N/A' }}</span>
-                            <span class="text-body-secondary">({{ d.room?.roomType?.name }})</span>
-                            <span v-if="d.rentalGuests && d.rentalGuests.length > 0" class="ms-1 text-dark fw-semibold">
-                              - {{ d.rentalGuests[0].fullName }}
-                            </span>
-                          </div>
-                        </div>
-                      </td>
-                      <td>
-                        <div v-if="r.rentalDetails && r.rentalDetails.length > 0">
-                          <div class="mb-1"><i class="fas fa-sign-in-alt text-success me-1"></i> {{ formatDateTime(r.rentalDetails[0]?.checkinDate) }}</div>
-                          <span class="badge bg-body-secondary text-body-emphasis border">
-                            <i class="fas fa-clock me-1"></i> {{ r.rentalDetails[0]?.lengthOfStay || 0 }} giờ
-                            ({{ r.rentalDetails[0]?.rentalType === 'DAILY' ? 'Theo ngày' : 'Theo giờ' }})
-                          </span>
-                        </div>
-                      </td>
-                      <td class="text-end">
-                        <div class="fw-bold text-danger fs-6">{{ formatPrice(getTotalPaidForRental(r.id)) }}</div>
-                        <div class="text-body-secondary" style="font-size: 0.72rem;">
-                          {{ getBillsForRental(r.id).length }} hóa đơn
-                        </div>
-                      </td>
-                      <td class="text-center">
-                        <span class="badge" :class="getRentalStatusClass(r)">{{ getRentalStatusText(r) }}</span>
-                      </td>
-                      <td class="text-end px-3" style="min-width: 170px;">
-                        <div class="d-flex flex-column gap-1 align-items-end">
-                          <button type="button" @click="openRentalDetailModal(r)" class="btn btn-sm btn-outline-dark w-100 fw-bold shadow-sm">
-                            <i class="fas fa-eye me-1 text-primary"></i> Chi tiết & Hóa đơn
-                          </button>
-
-                          <template v-if="canCancelBooking(r)">
-                            <button v-if="r.status === 'PENDING'" @click="payVnPay(r.id)" class="btn btn-sm btn-primary w-100 fw-bold shadow-sm" :disabled="isProcessing">
-                              <i class="fas fa-credit-card me-1"></i> Đóng cọc VNPay
-                            </button>
-                            <button @click="confirmCancelBooking(r.id, r.status)" class="btn btn-sm btn-outline-danger w-100 fw-bold" :disabled="isProcessing">
-                              <i class="fas fa-times me-1"></i> Hủy đơn
-                            </button>
-                          </template>
-                        </div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+              </article>
             </div>
-          </section>
-
-        </div>
-      </main>
-    </div>
-
-    <!-- ==================== MODAL XEM CHI TIẾT ĐƠN & HÓA ĐƠN TẤT TOÁN ==================== -->
-    <div v-if="showDetailModal && selectedRental" class="modal fade show" tabindex="-1" style="display: block; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(3px); z-index: 1990;">
-      <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
-        <div class="modal-content border-0 shadow-lg rounded-4 bg-body">
-          <div class="modal-header bg-dark text-white border-0 py-3">
-            <div>
-              <h5 class="modal-title fw-bold mb-0">
-                <i class="fas fa-file-invoice-dollar text-warning me-2"></i>Chi tiết Đặt phòng & Hóa đơn (#{{ selectedRental.id }})
-              </h5>
-              <small class="text-white-50">
-                Ngày tạo đơn: {{ formatDateTime(selectedRental.rentDate) }} — Trạng thái: <strong>{{ getRentalStatusText(selectedRental) }}</strong>
-              </small>
-            </div>
-            <button type="button" class="btn-close btn-close-white" @click="closeRentalDetailModal"></button>
           </div>
 
-          <div class="modal-body p-4" style="max-height: 75vh; overflow-y: auto;">
+          <!-- ==================== TAB 2: THÔNG TIN CÁ NHÂN ==================== -->
+          <div v-if="activeTab === 'overview'">
+            <div class="surface-card p-3 p-md-4">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pb-3 border-bottom">
+                <h2 class="fs-5 fw-bold mb-0 text-body-emphasis">Thông tin cá nhân</h2>
+                <router-link to="/customer/settings" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold">
+                  <i class="fas fa-pen me-1" aria-hidden="true"></i>Cập nhật hồ sơ
+                </router-link>
+              </div>
+              <div class="row g-3">
+                <div class="col-12 col-sm-6">
+                  <span class="field-label">Họ và tên</span>
+                  <div class="readonly-box">{{ currentUser.lastName }} {{ currentUser.firstName }}</div>
+                </div>
+                <div class="col-12 col-sm-6">
+                  <span class="field-label">Email</span>
+                  <div class="readonly-box text-truncate">{{ currentUser.email }}</div>
+                </div>
+                <div class="col-12 col-sm-6">
+                  <span class="field-label">Số điện thoại</span>
+                  <div class="readonly-box">{{ currentUser.phoneNumber || 'Chưa cập nhật' }}</div>
+                </div>
+                <div class="col-12 col-sm-6">
+                  <span class="field-label">CCCD / Hộ chiếu</span>
+                  <div class="readonly-box">{{ currentUser.pid || 'Chưa cập nhật' }}</div>
+                </div>
+                <div class="col-6 col-sm-4">
+                  <span class="field-label">Giới tính</span>
+                  <div class="readonly-box">{{ getGenderLabel(currentUser.sex) }}</div>
+                </div>
+                <div class="col-6 col-sm-4">
+                  <span class="field-label">Ngày sinh</span>
+                  <div class="readonly-box">{{ formatDateOnly(currentUser.dateOfBirth) }}</div>
+                </div>
+                <div class="col-12 col-sm-4">
+                  <span class="field-label">Quốc tịch</span>
+                  <div class="readonly-box">{{ currentUser.nationality || 'Chưa cập nhật' }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== TAB 3: BOOKING & HÓA ĐƠN ==================== -->
+          <div v-if="activeTab === 'bookings'">
+            <div class="surface-card p-3 p-md-4">
+              <!-- Header + Bộ lọc -->
+              <div class="mb-4 pb-3 border-bottom">
+                <h2 class="fs-5 fw-bold mb-1 text-body-emphasis">
+                  <i class="fas fa-file-invoice-dollar text-primary me-2" aria-hidden="true"></i>Lịch sử Đặt phòng &amp; Hóa đơn
+                </h2>
+                <p class="small text-body-secondary mb-3">
+                  Tra cứu phòng, khách lưu trú, hóa đơn và thanh toán tiền cọc trực tuyến.
+                </p>
+
+                <div class="row g-2">
+                  <div class="col-12 col-sm-5 col-md-4">
+                    <select v-model="statusFilter" class="form-select filter-input fw-semibold" aria-label="Lọc theo trạng thái đơn">
+                      <option value="ALL">Tất cả trạng thái</option>
+                      <option value="PENDING">Chờ đóng cọc</option>
+                      <option value="CONFIRMED">Đã chốt cọc</option>
+                      <option value="STAYING">Đang lưu trú</option>
+                      <option value="COMPLETED">Đã hoàn tất</option>
+                      <option value="CANCELLED">Đã hủy</option>
+                    </select>
+                  </div>
+                  <div class="col-12 col-sm-7 col-md-8">
+                    <div class="input-group">
+                      <span class="input-group-text filter-addon" aria-hidden="true">
+                        <i class="fas fa-search"></i>
+                      </span>
+                      <input
+                        type="text"
+                        v-model="searchQuery"
+                        class="form-control filter-input"
+                        placeholder="Tìm mã đơn, số phòng, tên khách, mã HĐ..."
+                        aria-label="Tìm kiếm đơn đặt phòng"
+                      >
+                      <button v-if="searchQuery" class="btn btn-outline-secondary" type="button" @click="searchQuery = ''" aria-label="Xóa tìm kiếm">
+                        <i class="fas fa-times" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Khi trống -->
+              <div v-if="filteredRentals.length === 0" class="empty-box text-center py-4 px-3">
+                <i class="fas fa-receipt fs-3 mb-2 opacity-50 d-block" aria-hidden="true"></i>
+                <span v-if="searchQuery || statusFilter !== 'ALL'">Không tìm thấy đơn đặt phòng nào khớp với bộ lọc hiện tại.</span>
+                <span v-else>Bạn chưa có lượt đặt phòng nào.</span>
+              </div>
+
+              <template v-else>
+                <!-- GIAO DIỆN THẺ TRÊN ĐIỆN THOẠI (< 768px) -->
+                <div class="d-flex flex-column gap-3 d-md-none">
+                  <article v-for="r in filteredRentals" :key="'mob-' + r.id" class="mobile-rental-card p-3">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2 pb-2 border-bottom">
+                      <div>
+                        <div class="fw-bold text-primary">{{ r.id }}</div>
+                        <span class="text-xs text-body-secondary">
+                          {{ r.isBooking ? 'Đặt trực tuyến' : 'Nhận tại quầy' }}
+                        </span>
+                      </div>
+                      <span class="badge rounded-pill px-3 py-1" :class="getRentalStatusClass(r)">
+                        {{ getRentalStatusText(r) }}
+                      </span>
+                    </div>
+
+                    <div class="small mb-2" v-if="r.rentalDetails?.length > 0">
+                      <div v-for="(d, i) in r.rentalDetails" :key="i" class="mb-1">
+                        <span class="badge bg-primary-subtle text-primary me-1">P.{{ d.room?.name || 'N/A' }}</span>
+                        <strong class="text-body-emphasis">{{ d.room?.roomType?.name }}</strong>
+                        <span v-if="d.rentalGuests?.length > 0" class="text-body-secondary">
+                          · {{ d.rentalGuests[0].fullName }}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="small text-body-secondary mb-3" v-if="r.rentalDetails?.length > 0">
+                      <div>
+                        <i class="fas fa-calendar-check text-success me-1" aria-hidden="true"></i>
+                        Nhận: <strong class="text-body-emphasis">{{ formatDateTime(r.rentalDetails[0]?.checkinDate) }}</strong>
+                      </div>
+                      <div class="mt-1 d-flex justify-content-between align-items-center">
+                        <span>
+                          <i class="fas fa-clock me-1" aria-hidden="true"></i>{{ r.rentalDetails[0]?.lengthOfStay || 0 }} giờ ({{ r.rentalDetails[0]?.rentalType === 'DAILY' ? 'Qua đêm' : 'Theo giờ' }})
+                        </span>
+                        <span class="fw-bold text-danger fs-6">{{ formatPrice(getTotalPaidForRental(r.id)) }}</span>
+                      </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                      <button type="button" @click="openRentalDetailModal(r)" class="btn btn-outline-primary btn-sm py-2 fw-semibold">
+                        <i class="fas fa-eye me-1" aria-hidden="true"></i>Xem chi tiết &amp; Hóa đơn
+                      </button>
+                      <template v-if="canCancelBooking(r)">
+                        <button v-if="r.status === 'PENDING'" type="button" @click="payVnPay(r.id)" class="btn btn-accent btn-sm py-2 fw-bold" :disabled="isProcessing">
+                          <i class="fas fa-credit-card me-1" aria-hidden="true"></i>Đóng cọc VNPay
+                        </button>
+                        <button type="button" @click="confirmCancelBooking(r.id, r.status)" class="btn btn-outline-danger btn-sm py-2 fw-semibold" :disabled="isProcessing">
+                          <i class="fas fa-times me-1" aria-hidden="true"></i>Hủy đặt phòng
+                        </button>
+                      </template>
+                    </div>
+                  </article>
+                </div>
+
+                <!-- GIAO DIỆN BẢNG TRÊN TABLET & DESKTOP (>= 768px) -->
+                <div class="table-responsive d-none d-md-block rounded-3 border">
+                  <table class="table table-hover align-middle mb-0">
+                    <thead class="table-secondary small">
+                      <tr>
+                        <th class="ps-3">Mã đơn</th>
+                        <th>Phòng &amp; Đại diện</th>
+                        <th>Thời gian lưu trú</th>
+                        <th class="text-end">Đã thanh toán</th>
+                        <th class="text-center">Trạng thái</th>
+                        <th class="text-end pe-3">Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody class="small">
+                      <tr v-for="r in filteredRentals" :key="r.id">
+                        <td class="ps-3">
+                          <div class="fw-bold text-primary">{{ r.id }}</div>
+                          <span class="badge mt-1" :class="r.isBooking ? 'bg-primary-subtle text-primary' : 'bg-secondary-subtle text-body-secondary'">
+                            {{ r.isBooking ? 'Đặt online' : 'Tại quầy' }}
+                          </span>
+                        </td>
+                        <td>
+                          <div v-if="r.rentalDetails?.length > 0">
+                            <div v-for="(d, i) in r.rentalDetails" :key="i" class="mb-1">
+                              <span class="badge bg-secondary me-1">P.{{ d.room?.name || 'N/A' }}</span>
+                              <span class="text-body-secondary">({{ d.room?.roomType?.name }})</span>
+                              <span v-if="d.rentalGuests?.length > 0" class="ms-1 text-body-emphasis fw-semibold">
+                                · {{ d.rentalGuests[0].fullName }}
+                              </span>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <div v-if="r.rentalDetails?.length > 0">
+                            <div class="mb-1">
+                              <i class="fas fa-sign-in-alt text-success me-1" aria-hidden="true"></i>{{ formatDateTime(r.rentalDetails[0]?.checkinDate) }}
+                            </div>
+                            <span class="badge bg-body-secondary text-body-emphasis border">
+                              <i class="fas fa-clock me-1" aria-hidden="true"></i>{{ r.rentalDetails[0]?.lengthOfStay || 0 }} giờ ({{ r.rentalDetails[0]?.rentalType === 'DAILY' ? 'Qua đêm' : 'Theo giờ' }})
+                            </span>
+                          </div>
+                        </td>
+                        <td class="text-end text-nowrap">
+                          <div class="fw-bold text-danger fs-6">{{ formatPrice(getTotalPaidForRental(r.id)) }}</div>
+                          <div class="text-body-secondary text-xs">{{ getBillsForRental(r.id).length }} hóa đơn</div>
+                        </td>
+                        <td class="text-center text-nowrap">
+                          <span class="badge rounded-pill px-3 py-1" :class="getRentalStatusClass(r)">{{ getRentalStatusText(r) }}</span>
+                        </td>
+                        <td class="text-end pe-3" style="min-width: 175px;">
+                          <div class="d-flex flex-column gap-1 align-items-end">
+                            <button type="button" @click="openRentalDetailModal(r)" class="btn btn-sm btn-outline-primary w-100 fw-semibold">
+                              <i class="fas fa-eye me-1" aria-hidden="true"></i>Chi tiết &amp; HĐ
+                            </button>
+                            <template v-if="canCancelBooking(r)">
+                              <button v-if="r.status === 'PENDING'" type="button" @click="payVnPay(r.id)" class="btn btn-sm btn-accent w-100 fw-bold" :disabled="isProcessing">
+                                <i class="fas fa-credit-card me-1" aria-hidden="true"></i>Đóng cọc VNPay
+                              </button>
+                              <button type="button" @click="confirmCancelBooking(r.id, r.status)" class="btn btn-sm btn-outline-danger w-100 fw-semibold" :disabled="isProcessing">
+                                <i class="fas fa-times me-1" aria-hidden="true"></i>Hủy đơn
+                              </button>
+                            </template>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== MODAL XEM CHI TIẾT ĐƠN & HÓA ĐƠN ==================== -->
+    <div v-if="showDetailModal && selectedRental" class="modal fade show" tabindex="-1" role="dialog" aria-modal="true" style="display: block; background: rgba(2, 6, 23, 0.65); backdrop-filter: blur(3px); z-index: 1990;">
+      <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable px-2">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+          <div class="modal-header modal-navy-header text-white border-0 py-3">
+            <div>
+              <h5 class="modal-title fw-bold mb-0">
+                <i class="fas fa-file-invoice-dollar text-warning me-2" aria-hidden="true"></i>Chi tiết Đơn #{{ selectedRental.id }}
+              </h5>
+              <small class="text-white-50">
+                Ngày tạo: {{ formatDateTime(selectedRental.rentDate) }} · Trạng thái: <strong class="text-white">{{ getRentalStatusText(selectedRental) }}</strong>
+              </small>
+            </div>
+            <button type="button" class="btn-close btn-close-white" @click="closeRentalDetailModal" aria-label="Đóng"></button>
+          </div>
+
+          <div class="modal-body p-3 p-md-4" style="max-height: 75vh; overflow-y: auto;">
             <!-- 1. DANH SÁCH PHÒNG & KHÁCH LƯU TRÚ -->
             <h6 class="fw-bold text-body-emphasis mb-2">
-              <i class="fas fa-bed text-primary me-2"></i>1. Phòng đã thuê & Danh sách khách lưu trú
+              <i class="fas fa-bed text-primary me-2" aria-hidden="true"></i>1. Phòng đã thuê &amp; Khách lưu trú
             </h6>
             <div class="row g-3 mb-4">
               <div v-for="(detail, idx) in selectedRental.rentalDetails" :key="detail.id || idx" class="col-12">
-                <div class="p-3 rounded-3 border bg-body-tertiary">
+                <div class="p-3 rounded-3 border bg-body-secondary">
                   <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2 pb-2 border-bottom">
                     <div>
                       <span class="fw-bold text-primary fs-6">Phòng {{ detail.room?.name }}</span>
                       <span class="badge bg-secondary ms-2">{{ detail.room?.roomType?.name }}</span>
                       <span class="small text-body-secondary ms-2">
-                        ({{ detail.adultCount }} Người lớn, {{ detail.childrenCount }} Trẻ em)
+                        ({{ detail.adultCount }} NL, {{ detail.childrenCount }} TE)
                       </span>
                     </div>
                     <div class="small fw-bold text-success">
@@ -302,35 +550,34 @@
 
                   <div class="row g-2 small text-body-secondary mb-2">
                     <div class="col-sm-6">
-                      <i class="fas fa-calendar-check text-success me-1"></i>
-                      <strong>Giờ nhận phòng:</strong> {{ formatDateTime(detail.checkinDate) }}
+                      <i class="fas fa-calendar-check text-success me-1" aria-hidden="true"></i>
+                      <strong>Giờ nhận:</strong> {{ formatDateTime(detail.checkinDate) }}
                     </div>
                     <div class="col-sm-6">
-                      <i class="fas fa-clock text-primary me-1"></i>
-                      <strong>Thời lượng đăng ký:</strong> {{ detail.lengthOfStay }} giờ
+                      <i class="fas fa-clock text-primary me-1" aria-hidden="true"></i>
+                      <strong>Thời lượng:</strong> {{ detail.lengthOfStay }} giờ
                     </div>
                   </div>
 
-                  <!-- Danh sách người ở trong phòng này -->
-                  <div v-if="detail.rentalGuests && detail.rentalGuests.length > 0" class="mt-2 pt-2 border-top border-secondary-subtle">
-                    <div class="small fw-bold text-body-emphasis mb-1">
-                      <i class="fas fa-users text-info me-1"></i> Khách lưu trú tại Phòng {{ detail.room?.name }}:
+                  <div v-if="detail.rentalGuests?.length > 0" class="mt-2 pt-2 border-top">
+                    <div class="small fw-bold text-body-emphasis mb-2">
+                      <i class="fas fa-users text-info me-1" aria-hidden="true"></i>Khách lưu trú tại Phòng {{ detail.room?.name }}:
                     </div>
-                    <div class="table-responsive">
-                      <table class="table table-sm table-bordered mb-0 small bg-body">
-                        <thead class="table-light">
+                    <div class="table-responsive rounded-2 border">
+                      <table class="table table-sm mb-0 small">
+                        <thead class="table-secondary">
                           <tr>
                             <th>Họ và tên</th>
                             <th>Phân loại</th>
-                            <th>CCCD / Định danh</th>
-                            <th>Số điện thoại</th>
+                            <th>CCCD</th>
+                            <th>SĐT</th>
                           </tr>
                         </thead>
                         <tbody>
                           <tr v-for="(g, gIdx) in detail.rentalGuests" :key="g.id || gIdx">
-                            <td class="fw-semibold">
+                            <td class="fw-semibold text-body-emphasis">
                               {{ g.fullName }}
-                              <span v-if="g.isRepresentative || gIdx === 0" class="badge bg-success-subtle text-success border ms-1">Đại diện</span>
+                              <span v-if="g.isRepresentative || gIdx === 0" class="badge bg-success-subtle text-success ms-1">Đại diện</span>
                             </td>
                             <td>{{ g.isAdult !== false ? 'Người lớn' : 'Trẻ em' }}</td>
                             <td>{{ g.pid || 'Chưa cập nhật' }}</td>
@@ -344,13 +591,13 @@
               </div>
             </div>
 
-            <!-- 2. DỊCH VỤ ĐÃ SỬ DỤNG TRONG CHUYẾN ĐI -->
+            <!-- 2. DỊCH VỤ ĐÃ SỬ DỤNG -->
             <h6 class="fw-bold text-body-emphasis mb-2">
-              <i class="fas fa-concierge-bell text-success me-2"></i>2. Dịch vụ phụ trợ đã sử dụng ({{ selectedRentalServices.length }})
+              <i class="fas fa-concierge-bell text-success me-2" aria-hidden="true"></i>2. Dịch vụ phụ trợ ({{ selectedRentalServices.length }})
             </h6>
             <div class="table-responsive border rounded-3 mb-4">
-              <table class="table table-sm align-middle mb-0 small bg-body">
-                <thead class="table-light">
+              <table class="table table-sm align-middle mb-0 small">
+                <thead class="table-secondary">
                   <tr>
                     <th class="px-3 py-2">Thời gian</th>
                     <th>Phòng</th>
@@ -367,7 +614,7 @@
                   <tr v-else v-for="svc in selectedRentalServices" :key="svc.id">
                     <td class="px-3 text-body-secondary">{{ formatDateTime(svc.time) }}</td>
                     <td><span class="badge bg-secondary">P.{{ svc.roomName }}</span></td>
-                    <td class="fw-semibold">{{ svc.service?.name || 'Dịch vụ tại phòng' }}</td>
+                    <td class="fw-semibold text-body-emphasis">{{ svc.service?.name || 'Dịch vụ tại phòng' }}</td>
                     <td class="text-center fw-bold">{{ svc.count }}</td>
                     <td class="text-end">{{ formatPrice(svc.unitPrice) }}</td>
                     <td class="text-end px-3 fw-bold text-danger">{{ formatPrice((svc.count || 0) * (svc.unitPrice || 0)) }}</td>
@@ -376,20 +623,20 @@
               </table>
             </div>
 
-            <!-- 3. HÓA ĐƠN & LỊCH SỬ GIAO DỊCH CỦA ĐƠN NÀY -->
+            <!-- 3. HÓA ĐƠN & LỊCH SỬ GIAO DỊCH -->
             <h6 class="fw-bold text-body-emphasis mb-2">
-              <i class="fas fa-receipt text-warning me-2"></i>3. Hóa đơn & Giao dịch thanh toán ({{ selectedRentalBills.length }})
+              <i class="fas fa-receipt text-warning me-2" aria-hidden="true"></i>3. Hóa đơn &amp; Giao dịch ({{ selectedRentalBills.length }})
             </h6>
             <div class="table-responsive border rounded-3">
-              <table class="table table-sm align-middle mb-0 small bg-body">
-                <thead class="table-light">
+              <table class="table table-sm align-middle mb-0 small">
+                <thead class="table-secondary">
                   <tr>
                     <th class="px-3 py-2">Mã HĐ</th>
                     <th>Ngày lập</th>
                     <th>Phân loại</th>
-                    <th>Chi tiết Tiền phòng & Phụ thu</th>
-                    <th>Giao dịch thanh toán</th>
-                    <th class="text-end px-3">Số tiền HĐ</th>
+                    <th>Chi tiết</th>
+                    <th>Giao dịch</th>
+                    <th class="text-end px-3">Số tiền</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -400,25 +647,25 @@
                     <td class="px-3 fw-bold text-body-emphasis">{{ b.id }}</td>
                     <td class="text-body-secondary">{{ formatDateTime(b.createDate) }}</td>
                     <td>
-                      <span class="badge" :class="b.type === 'DEPOSIT' ? 'text-bg-primary' : 'text-bg-danger'">
+                      <span class="badge" :class="b.type === 'DEPOSIT' ? 'bg-primary' : 'bg-danger'">
                         {{ b.type === 'DEPOSIT' ? 'Hóa đơn Cọc' : (b.type === 'EARLY_CHECKOUT' ? 'Tất toán sớm' : 'Hóa đơn Tất toán') }}
                       </span>
                     </td>
                     <td>
                       <div v-if="b.type === 'DEPOSIT'" class="text-body-secondary">Khoản đặt cọc giữ phòng</div>
                       <div v-else>
-                        <div v-if="b.actualRoomAmount != null">Tổng tiền phòng: <strong>{{ formatPrice(b.actualRoomAmount) }}</strong> ({{ b.actualStayHours || 1 }}h)</div>
-                        <div v-if="b.earlyCheckinSurcharge > 0" class="text-warning-emphasis">
-                          + Phụ thu nhận sớm: {{ formatPrice(b.earlyCheckinSurcharge) }}
+                        <div v-if="b.actualRoomAmount != null">Tiền phòng: <strong>{{ formatPrice(b.actualRoomAmount) }}</strong> ({{ b.actualStayHours || 1 }}h)</div>
+                        <div v-if="b.earlyCheckinSurcharge > 0" class="text-warning">
+                          + Nhận sớm: {{ formatPrice(b.earlyCheckinSurcharge) }}
                         </div>
-                        <div v-if="b.lateCheckoutSurcharge > 0" class="text-danger-emphasis">
-                          + Phụ thu trả muộn: {{ formatPrice(b.lateCheckoutSurcharge) }}
+                        <div v-if="b.lateCheckoutSurcharge > 0" class="text-danger">
+                          + Trả muộn: {{ formatPrice(b.lateCheckoutSurcharge) }}
                         </div>
                       </div>
                     </td>
                     <td>
                       <div v-if="getPaymentForBill(b.id)" class="small">
-                        <span class="badge bg-success-subtle text-success border border-success me-1">
+                        <span class="badge bg-success-subtle text-success me-1">
                           {{ getPaymentForBill(b.id).method }}
                         </span>
                         <span class="fw-semibold text-success">{{ getPaymentForBill(b.id).transaction }}</span>
@@ -428,9 +675,9 @@
                     <td class="text-end px-3 fw-bold text-danger fs-6">{{ formatPrice(b.totalAmount) }}</td>
                   </tr>
                 </tbody>
-                <tfoot v-if="selectedRentalBills.length > 0" class="table-light">
+                <tfoot v-if="selectedRentalBills.length > 0" class="table-secondary">
                   <tr>
-                    <td colspan="5" class="text-end fw-bold">Tổng số tiền đã thanh toán cho chuyến đi này:</td>
+                    <td colspan="5" class="text-end fw-bold text-body-emphasis">Tổng đã thanh toán:</td>
                     <td class="text-end px-3 fw-bold text-success fs-5">
                       {{ formatPrice(getTotalPaidForRental(selectedRental.id)) }}
                     </td>
@@ -440,27 +687,31 @@
             </div>
           </div>
 
-          <div class="modal-footer bg-light border-0 rounded-bottom-4">
+          <div class="modal-footer border-0">
             <button type="button" class="btn btn-secondary fw-semibold px-4" @click="closeRentalDetailModal">Đóng</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- CUSTOM CONFIRM MODAL CHO HỦY BOOKING -->
-    <div class="customer-profile-confirm-modal" :class="{ 'show': showConfirmModal }" :aria-hidden="!showConfirmModal">
-      <div class="customer-profile-confirm-backdrop" @click="showConfirmModal = false"></div>
-      <div class="customer-profile-confirm-dialog bg-body-tertiary">
-        <button type="button" class="customer-profile-confirm-close bg-body" @click="showConfirmModal = false"><i class="fas fa-xmark text-body-emphasis"></i></button>
-        <div class="customer-profile-confirm-icon"><i class="fas fa-triangle-exclamation"></i></div>
-        <h4 class="customer-profile-confirm-title text-body-emphasis">{{ confirmConfig.title }}</h4>
-        <p class="customer-profile-confirm-text text-body-secondary small">{{ confirmConfig.message }}</p>
-        <div class="customer-profile-confirm-note small">
-          <i class="fas fa-circle-info"></i> {{ confirmConfig.note }}
-        </div>
-        <div class="customer-profile-confirm-actions mt-3">
-          <button type="button" class="btn btn-secondary customer-profile-confirm-cancel py-2" @click="showConfirmModal = false">Đóng</button>
-          <button type="button" class="btn btn-danger customer-profile-confirm-ok py-2" @click="executeCancelBooking"><i class="fas fa-check me-2"></i>Xác nhận Hủy</button>
+    <!-- MODAL XÁC NHẬN HỦY ĐẶT PHÒNG -->
+    <div v-if="showConfirmModal" class="modal fade show d-block" tabindex="-1" role="alertdialog" aria-modal="true" style="background: rgba(2, 6, 23, 0.65); backdrop-filter: blur(3px); z-index: 2000;">
+      <div class="modal-dialog modal-dialog-centered modal-sm px-2">
+        <div class="modal-content p-4 text-center">
+          <div class="confirm-icon-box rounded-circle mx-auto mb-3 d-inline-flex align-items-center justify-content-center" aria-hidden="true">
+            <i class="fas fa-triangle-exclamation fs-4"></i>
+          </div>
+          <h4 class="fs-5 fw-bold text-body-emphasis mb-2">{{ confirmConfig.title }}</h4>
+          <p class="text-body-secondary small mb-3">{{ confirmConfig.message }}</p>
+          <div class="confirm-note p-2 px-3 small mb-3">
+            <i class="fas fa-circle-info me-1" aria-hidden="true"></i>{{ confirmConfig.note }}
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary w-50 fw-semibold" @click="showConfirmModal = false">Đóng</button>
+            <button type="button" class="btn btn-danger w-50 fw-bold" @click="executeCancelBooking">
+              Xác nhận hủy
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -478,9 +729,9 @@ const route = useRoute()
 const authStore = useAuthStore()
 
 const activeTab = ref('membership')
-const mobileMenuOpen = ref(false)
 const isLoading = ref(true)
 const isProcessing = ref(false)
+const tierTrackRef = ref(null)
 
 const currentUser = ref({})
 const currentTier = ref({})
@@ -488,11 +739,9 @@ const rentals = ref([])
 const bills = ref([])
 const payments = ref([])
 
-// Bộ lọc & Tìm kiếm trong Tab Booking & Hóa đơn
 const searchQuery = ref('')
 const statusFilter = ref('ALL')
 
-// Modal Xem chi tiết Đơn & Hóa đơn
 const showDetailModal = ref(false)
 const selectedRental = ref(null)
 
@@ -503,33 +752,82 @@ const urlSuccess = ref(route.query.status === 'success')
 const showConfirmModal = ref(false)
 const confirmConfig = ref({ rentalId: null, title: '', message: '', note: '' })
 
-const allTiers = ref([
-  { id: 1, name: 'Đồng', condition: 0, discount: 0, benefit: 'Tích lũy chi tiêu, hỗ trợ cơ bản' },
-  { id: 2, name: 'Bạc', condition: 5000000, discount: 5, benefit: 'Ưu đãi dành cho thành viên' },
-  { id: 3, name: 'Vàng', condition: 15000000, discount: 10, benefit: 'Ưu tiên hỗ trợ khách hàng' },
-  { id: 4, name: 'Bạch kim', condition: 30000000, discount: 15, benefit: 'Ưu tiên hỗ trợ đặc quyền VIP' },
-  { id: 5, name: 'Kim cương', condition: 60000000, discount: 20, benefit: 'Đặc quyền thượng lưu, hỗ trợ VIP riêng biệt' }
-])
+// Danh sách hạng thành viên nạp trực tiếp từ CSDL (bảng TIER_CUSTOMER qua /api/customer/profile)
+const allTiers = ref([])
+
+// Tách các quyền lợi mới của từng hạng (ngăn cách bởi dấu ';' hoặc xuống dòng trong cột TIER_CUS_Benefit)
+const parseTierBenefits = (benefitStr) => {
+  if (!benefitStr || typeof benefitStr !== 'string') return []
+  return benefitStr
+    .split(/[;\n]+/)
+    .map(item => item.trim())
+    .filter(Boolean)
+}
+
+const formatDiscount = (val) => {
+  const num = Number(val) || 0
+  return Number.isInteger(num) ? String(num) : num.toFixed(1).replace(/\.0$/, '')
+}
 
 const nextTierProgress = computed(() => {
   const total = bills.value.reduce((sum, b) => sum + (b.totalAmount || 0), 0)
-  const currentName = currentTier.value?.name || 'Đồng'
-  
-  const nextT = allTiers.value.find(t => t.condition > total) || null
-  const percent = nextT ? Math.min(100, Math.round((total / nextT.condition) * 100)) : 100
-  const neededAmount = nextT ? nextT.condition - total : 0
+
+  // Xác định hạng hiện tại từ currentTier của Backend hoặc tính theo danh sách allTiers từ CSDL
+  let resolvedCurrent = null
+  if (typeof currentTier.value === 'object' && currentTier.value?.id) {
+    resolvedCurrent = allTiers.value.find(t => t.id === currentTier.value.id) || currentTier.value
+  } else if (typeof currentTier.value === 'object' && currentTier.value?.name) {
+    const targetName = currentTier.value.name.trim().toLowerCase()
+    resolvedCurrent = allTiers.value.find(t => (t.name || '').trim().toLowerCase() === targetName) || currentTier.value
+  } else if (allTiers.value.length > 0) {
+    for (const t of allTiers.value) {
+      if (total >= (Number(t.condition) || 0)) resolvedCurrent = t
+    }
+    if (!resolvedCurrent) resolvedCurrent = allTiers.value[0]
+  }
+
+  const currentName = resolvedCurrent?.name || 'Đồng'
+  const currentId = resolvedCurrent?.id || null
+
+  const nextT = allTiers.value.find(t => (Number(t.condition) || 0) > total) || null
+  const percent = nextT ? Math.min(100, Math.round((total / Number(nextT.condition)) * 100)) : 100
+  const neededAmount = nextT ? Math.max(0, Number(nextT.condition) - total) : 0
 
   return {
     totalSpending: total,
+    currentTierId: currentId,
     currentTierName: currentName,
     nextTier: nextT,
+    nextTierId: nextT?.id || null,
     nextTierName: nextT?.name || '',
-    percent: percent,
-    neededAmount: neededAmount
+    percent,
+    neededAmount
   }
 })
 
-// ==================== HÀM TRA CỨU HÓA ĐƠN & GIAO DỊCH THEO ĐƠN ====================
+const isCurrentTier = (tier) => {
+  if (!tier) return false
+  if (nextTierProgress.value.currentTierId && tier.id) {
+    return nextTierProgress.value.currentTierId === tier.id
+  }
+  return (nextTierProgress.value.currentTierName || '').trim().toLowerCase() === (tier.name || '').trim().toLowerCase()
+}
+
+const isNextTier = (tier) => {
+  if (!tier || isCurrentTier(tier)) return false
+  if (nextTierProgress.value.nextTierId && tier.id) {
+    return nextTierProgress.value.nextTierId === tier.id
+  }
+  return (nextTierProgress.value.nextTierName || '').trim().toLowerCase() === (tier.name || '').trim().toLowerCase()
+}
+
+const isUnlockedTier = (tier) => !isCurrentTier(tier) && nextTierProgress.value.totalSpending >= (Number(tier.condition) || 0)
+
+const scrollTiers = (dir) => {
+  if (!tierTrackRef.value) return
+  tierTrackRef.value.scrollBy({ left: dir * 300, behavior: 'smooth' })
+}
+
 const getBillsForRental = (rentalId) => {
   if (!rentalId || !bills.value) return []
   return bills.value.filter(b => b.rental?.id === rentalId)
@@ -544,7 +842,6 @@ const getTotalPaidForRental = (rentalId) => {
   return getBillsForRental(rentalId).reduce((sum, b) => sum + (b.totalAmount || 0), 0)
 }
 
-// Lọc danh sách đơn theo Trạng thái và Từ khóa tìm kiếm
 const filteredRentals = computed(() => {
   let list = rentals.value || []
 
@@ -588,7 +885,6 @@ const filteredRentals = computed(() => {
   })
 })
 
-// Computed cho Modal Chi tiết Đơn
 const selectedRentalBills = computed(() => {
   if (!selectedRental.value) return []
   return getBillsForRental(selectedRental.value.id)
@@ -621,20 +917,19 @@ const closeRentalDetailModal = () => {
 }
 
 const getTierColor = (tierName) => {
-  if (tierName === 'Đồng') return 'text-secondary'
-  if (tierName === 'Bạc') return 'text-secondary opacity-75'
-  if (tierName === 'Vàng') return 'text-warning'
-  if (tierName === 'Bạch kim') return 'text-info'
-  if (tierName === 'Kim cương') return 'text-primary'
-  return 'text-muted'
+  const n = (tierName || '').trim().toLowerCase()
+  if (n.includes('đồng')) return 'tier-icon-bronze'
+  if (n.includes('bạc')) return 'tier-icon-silver'
+  if (n.includes('vàng')) return 'text-warning'
+  if (n.includes('bạch kim')) return 'text-info'
+  if (n.includes('kim cương')) return 'text-primary'
+  return 'text-primary'
 }
 
 const formatPrice = (price) => new Intl.NumberFormat('vi-VN').format(price || 0) + ' đ'
-
-const formatDateTime = (val) => val ? new Date(val).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : 'N/A'
-const formatDateOnly = (val) => val ? new Date(val).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Chưa cập nhật'
-
-const getGenderLabel = (val) => val === 'MALE' ? 'Nam' : (val === 'FEMALE' ? 'Nữ' : 'Không xác định')
+const formatDateTime = (val) => (val ? new Date(val).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : 'N/A')
+const formatDateOnly = (val) => (val ? new Date(val).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Chưa cập nhật')
+const getGenderLabel = (val) => (val === 'MALE' ? 'Nam' : (val === 'FEMALE' ? 'Nữ' : 'Không xác định'))
 
 const backendBaseUrl = 'https://api.ct296.id.vn'
 const defaultAvatar = `${backendBaseUrl}/image/default_avatar_customer.jpg`
@@ -642,16 +937,17 @@ const getImageUrl = (path) => {
   if (!path || path.trim() === '') return defaultAvatar
   return path.startsWith('http') ? path : `${backendBaseUrl}${path}`
 }
-const handleImageError = (e) => { e.target.src = defaultAvatar }
+const handleImageError = (e) => {
+  e.target.src = defaultAvatar
+}
 
 const showNotification = (type, message) => {
   notification.value = { type, message }
-  setTimeout(() => notification.value.message = '', 5000)
+  setTimeout(() => (notification.value.message = ''), 5000)
 }
 
 const switchTab = (tab) => {
   activeTab.value = tab
-  mobileMenuOpen.value = false
   notification.value.message = ''
   if (Object.keys(route.query).length > 0) {
     router.replace({ path: route.path })
@@ -668,20 +964,20 @@ const canCancelBooking = (r) => {
 }
 
 const getRentalStatusClass = (r) => {
-  if (r.status === 'PENDING') return 'text-bg-warning'
-  if (r.status === 'COMPLETED') return 'text-bg-dark'
-  if (r.status === 'CANCELLED') return 'text-bg-danger'
-  const detailStatus = r.rentalDetails[0]?.status
-  if (detailStatus === 'CHECKED_IN') return 'text-bg-success'
-  if (detailStatus === 'OVERDUE') return 'text-bg-danger'
-  return 'text-bg-primary' 
+  if (r.status === 'PENDING') return 'bg-warning text-dark'
+  if (r.status === 'COMPLETED') return 'bg-secondary text-white'
+  if (r.status === 'CANCELLED') return 'bg-danger text-white'
+  const detailStatus = r.rentalDetails?.[0]?.status
+  if (detailStatus === 'CHECKED_IN') return 'bg-success text-white'
+  if (detailStatus === 'OVERDUE') return 'bg-danger text-white'
+  return 'bg-primary text-white'
 }
 
 const getRentalStatusText = (r) => {
   if (r.status === 'PENDING') return 'Chờ cọc'
   if (r.status === 'COMPLETED') return 'Đã hoàn tất'
-  if (r.status === 'CANCELLED') return 'Đã Hủy'
-  const detailStatus = r.rentalDetails[0]?.status
+  if (r.status === 'CANCELLED') return 'Đã hủy'
+  const detailStatus = r.rentalDetails?.[0]?.status
   if (detailStatus === 'CHECKED_IN') return 'Đang ở'
   if (detailStatus === 'OVERDUE') return 'Quá hạn trả'
   return 'Đã chốt cọc'
@@ -693,6 +989,7 @@ const fetchData = async () => {
     const res = await api.get('/api/customer/profile')
     currentUser.value = res.data.currentUser || {}
     currentTier.value = res.data.currentTier || {}
+    allTiers.value = Array.isArray(res.data.allTiers) ? res.data.allTiers : []
     rentals.value = res.data.rentals || []
     bills.value = res.data.bills || []
     payments.value = res.data.payments || []
@@ -707,9 +1004,9 @@ const confirmCancelBooking = (rentalId, status) => {
   const isConfirmed = status === 'CONFIRMED'
   confirmConfig.value = {
     rentalId,
-    title: isConfirmed ? 'Hủy booking đã xác nhận' : 'Hủy booking',
-    message: 'Bạn có chắc muốn hủy booking này?',
-    note: isConfirmed ? 'Booking đã xác nhận khi hủy sẽ MẤT TOÀN BỘ TIỀN CỌC.' : 'Booking này sẽ được hủy ngay.'
+    title: isConfirmed ? 'Hủy đặt phòng đã xác nhận' : 'Hủy đặt phòng',
+    message: 'Bạn có chắc chắn muốn hủy lượt đặt phòng này?',
+    note: isConfirmed ? 'Đơn đã xác nhận khi hủy sẽ mất toàn bộ tiền cọc.' : 'Đơn chờ cọc này sẽ được hủy ngay lập tức.'
   }
   showConfirmModal.value = true
 }
@@ -741,7 +1038,9 @@ const payVnPay = async (rentalId) => {
 }
 
 const logout = async () => {
-  try { await api.post('/api/auth/logout') } catch (e) {}
+  try {
+    await api.post('/api/auth/logout')
+  } catch (e) {}
   authStore.clearAuth()
   router.push('/login')
 }
@@ -753,101 +1052,467 @@ onMounted(() => {
 </script>
 
 <style scoped>
+/* ==========================================================================
+   SPLIT-PANE LAYOUT: CỘT TRÁI CỐ ĐỊNH ĐỨNG YÊN, CỘT PHẢI CUỘN ĐỘC LẬP (>= 992px)
+   ========================================================================== */
 .customer-profile-page {
-  --cp-bg: var(--bs-body-bg);
-  --cp-text: var(--bs-body-color);
-  --cp-border: var(--bs-border-color);
-  --cp-primary: #0d6efd;
-  --cp-sidebar-bg: linear-gradient(180deg, #0a1128 0%, #001f54 100%);
-  --cp-sidebar-item-hover: rgba(255,255,255,0.16);
-  background: var(--cp-bg); 
-  color: var(--cp-text); 
+  background-color: var(--color-bg);
 }
 
-[data-bs-theme="dark"] .customer-profile-page {
-  --cp-sidebar-bg: linear-gradient(180deg, #000000 0%, #121212 100%);
+.profile-split-shell {
+  padding: 1rem 0.75rem 1.5rem;
 }
 
-.customer-profile-layout { 
-  display: flex; 
-  min-height: 100vh; 
-}
-.customer-profile-sidebar { 
-  width: 250px; 
-  min-width: 250px;
-  position: fixed;
-  top: 0; 
-  left: 0;
-  height: 100vh; 
-  background: var(--cp-sidebar-bg) !important; 
-  color: #fff; 
-  padding: 20px 14px; 
-  box-shadow: 4px 0 20px rgba(10, 10, 35, 0.15); 
-  overflow-y: auto; 
-  z-index: 1000;
-}
-.customer-profile-main { 
-  flex-grow: 1;
-  margin-left: 250px;
-  padding: 20px; 
-  min-width: 0; 
-  background-color: var(--cp-bg);
+.profile-sidebar-pane {
+  margin-bottom: 1rem;
 }
 
-.customer-profile-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 12px; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.12); }
-.customer-profile-brand-icon { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: rgba(13, 110, 253, 0.4); font-size: 1rem; color: #fff;}
-.customer-profile-brand-title { font-size: 1.4rem; font-weight: 800; line-height: 1.1; margin: 0; color: #fff;}
-.customer-profile-brand-subtitle { margin: 0; color: rgba(255,255,255,0.72); font-size: 0.85rem; font-weight: 500; }
-.customer-profile-user-card { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.10); border-radius: 16px; padding: 16px 12px; text-align: center; margin: 12px 0; color: #fff;}
-.customer-profile-user-avatar { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; margin: 0 auto 10px; border: 3px solid rgba(255,255,255,0.20); display: block; background: #fff;}
-.customer-profile-user-name { font-size: 1rem; font-weight: 800; margin: 0 0 4px; color: #fff;}
-.customer-profile-user-email { font-size: 0.85rem; color: rgba(255,255,255,0.78); margin: 0; }
-.customer-profile-user-tier { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 6px 12px; border-radius: 50px; background: rgba(255, 199, 0, 0.12); border: 1px solid rgba(255, 199, 0, 0.25); color: #ffd24d; font-weight: 800; font-size: 0.85rem;}
-.customer-profile-nav { display: flex; flex-direction: column; gap: 6px; }
-.customer-profile-nav-btn, .customer-profile-nav-link, .customer-profile-logout-form button { width: 100%; border: 0; text-decoration: none; display: flex; align-items: center; gap: 10px; border-radius: 14px; padding: 12px 14px; font-weight: 700; transition: all 0.2s; background: transparent; color: rgba(255,255,255,0.92); text-align: left; cursor: pointer; font-size: 0.9rem;}
-.customer-profile-nav-btn:hover, .customer-profile-nav-link:hover, .customer-profile-logout-form button:hover { background: var(--cp-sidebar-item-hover); color: #fff; }
-.customer-profile-nav-btn.is-active { background: rgba(255,255,255,0.16); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
-.customer-profile-nav-btn i, .customer-profile-nav-link i, .customer-profile-logout-form button i { width: 20px; text-align: center; font-size: 1rem; }
-.customer-profile-logout-form button { color: #ffab9c; }
+.profile-user-summary {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+}
 
-.customer-profile-content-wrapper { max-width: 1100px; margin: 0 auto; }
-.customer-profile-mobile-topbar { display: none; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-.customer-profile-mobile-toggle { border: 0; background: var(--cp-primary); color: #fff; width: 40px; height: 40px; border-radius: 10px; }
-.customer-profile-mobile-home { text-decoration: none; color: var(--cp-primary); font-weight: 800; }
-.customer-profile-field-label { display: block; margin-bottom: 6px; font-weight: 700; color: var(--bs-secondary-color); font-size: 0.85rem;}
-.customer-profile-readonly { min-height: 42px; border-radius: 12px; border: 1px solid var(--cp-border); display: flex; align-items: center; padding: 0 14px; background: var(--bs-secondary-bg); color: var(--bs-body-color); font-size: 0.9rem;}
-.customer-profile-table-wrap { overflow-x: auto; border: 1px solid var(--cp-border); border-radius: 14px; }
-.customer-profile-table { margin: 0; min-width: 800px; }
-.customer-profile-table thead th { font-weight: 700; white-space: nowrap; font-size: 0.85rem;}
-.customer-profile-empty { border: 1px dashed var(--cp-border); border-radius: 14px; background: var(--bs-secondary-bg); color: var(--bs-secondary-color); padding: 12px 14px; margin: 0; font-size: 0.9rem;}
+@media (min-width: 992px) {
+  .customer-profile-page {
+    height: calc(100dvh - 61px);
+    overflow: hidden;
+  }
 
-.customer-profile-confirm-modal { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px; }
-.customer-profile-confirm-modal.show { display: flex; animation: fadein 0.2s; }
-.customer-profile-confirm-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(3px); }
-.customer-profile-confirm-dialog { position: relative; z-index: 1; width: 100%; max-width: 420px; border-radius: 20px; padding: 24px 20px 20px; text-align: center; animation: zoomin 0.22s; }
-.customer-profile-confirm-close { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-.customer-profile-confirm-icon { width: 60px; height: 60px; margin: 0 auto 12px; border-radius: 16px; background: linear-gradient(135deg, #fee2e2, #ffedd5); color: #dc2626; display: flex; align-items: center; justify-content: center; font-size: 24px; }
-.customer-profile-confirm-title { font-weight: 800; margin-bottom: 8px; font-size: 1.25rem;}
-.customer-profile-confirm-note { background: #fff7ed; border: 1px solid #fed7aa; color: #7c2d12; border-radius: 12px; padding: 10px; margin-bottom: 16px; }
-.customer-profile-confirm-actions { display: flex; gap: 10px; }
-.customer-profile-confirm-actions button { flex: 1; border-radius: 12px; font-weight: 700; }
+  .profile-split-shell {
+    display: flex;
+    height: 100%;
+    padding: 0;
+    overflow: hidden;
+  }
 
-.tier-banner { background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%); }
-.tier-bg-icon { font-size: 10rem; right: -1rem; bottom: -2rem; transform: rotate(15deg); }
-.tracking-wider { letter-spacing: 2px; }
-.tier-info-card { transition: transform 0.2s; }
-.tier-info-card:hover { transform: translateY(-4px); }
+  .profile-sidebar-pane {
+    width: 284px;
+    min-width: 284px;
+    height: 100%;
+    margin-bottom: 0;
+    padding: 1.5rem 1.15rem;
+    background-color: var(--color-surface);
+    border-right: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
 
-@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
-@keyframes zoomin { from { opacity: 0; transform: translateY(10px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .profile-user-summary {
+    background-color: var(--color-surface-muted);
+    box-shadow: none;
+  }
 
-@media (max-width: 991.98px) {
-  .customer-profile-layout { display: block; }
-  .customer-profile-sidebar { position: fixed; top: 0; left: 0; width: min(280px, calc(100vw - 36px)); transform: translateX(-100%); transition: transform 0.25s ease; z-index: 1045; }
-  .customer-profile-sidebar.is-open { transform: translateX(0); }
-  .customer-profile-mobile-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.38); z-index: 1040; display: none; }
-  .customer-profile-mobile-backdrop.is-open { display: block; }
-  .customer-profile-main { margin-left: 0; width: 100%; padding: 16px; }
-  .customer-profile-mobile-topbar { display: flex; }
+  .profile-main-pane {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    overflow-y: auto;
+    padding: 1.75rem 2rem 3rem;
+  }
+
+  .profile-main-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+}
+
+.profile-avatar {
+  width: 64px;
+  height: 64px;
+  border: 3px solid var(--color-primary-subtle);
+  background-color: #ffffff;
+}
+
+@media (min-width: 992px) {
+  .profile-avatar {
+    width: 82px;
+    height: 82px;
+  }
+}
+
+/* Điều hướng Tab: Cuộn ngang gọn trên Mobile, Cột dọc cố định trên Desktop */
+.profile-tab-nav {
+  display: flex;
+  flex-direction: row;
+  gap: 0.4rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.4rem;
+}
+
+.profile-tab-nav::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 992px) {
+  .profile-tab-nav {
+    flex-direction: column;
+    flex-grow: 1;
+    overflow-x: visible;
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+}
+
+.profile-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+              color var(--duration-fast) var(--ease-standard);
+}
+
+@media (min-width: 992px) {
+  .profile-tab-btn {
+    width: 100%;
+  }
+}
+
+.profile-tab-icon {
+  width: 18px;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.profile-tab-btn:hover {
+  background-color: var(--color-surface-muted);
+}
+
+.profile-tab-btn.is-active {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.profile-tab-btn.is-active .profile-tab-icon {
+  color: var(--color-on-primary);
+}
+
+.tab-count-pill {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text);
+  font-size: 0.75rem;
+}
+
+.profile-tab-btn.is-active .tab-count-pill {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   BANNER HẠNG THẺ HIỆN TẠI (Đã sửa lỗi watermark đè chữ Trạng thái thẻ)
+   ========================================================================== */
+.tier-banner {
+  background: linear-gradient(135deg, #1e3a8a 0%, #172554 55%, #0f172a 100%);
+  box-shadow: var(--shadow-md);
+}
+
+.banner-muted-text {
+  color: rgba(241, 245, 249, 0.78);
+}
+
+.tier-banner-divider {
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.tier-bg-watermark {
+  position: absolute;
+  top: -12px;
+  right: 18px;
+  font-size: 7.5rem;
+  color: rgba(255, 255, 255, 0.05);
+  transform: rotate(12deg);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.status-active-pill {
+  background-color: rgba(22, 163, 74, 0.22);
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  color: #bbf7d0;
+}
+
+.active-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #4ade80;
+}
+
+/* ==========================================================================
+   DẢI THẺ GÓI HẠNG THÀNH VIÊN NẰM NGANG (PHONG CÁCH CHATGPT PRICING PLANS)
+   ========================================================================== */
+.tier-scroll-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.tier-scroll-btn:hover {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.tier-plans-track {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding-top: 4px;
+}
+
+.tier-plans-track::-webkit-scrollbar {
+  height: 6px;
+}
+
+.tier-plans-track::-webkit-scrollbar-thumb {
+  background-color: var(--color-border-strong);
+  border-radius: 999px;
+}
+
+.tier-plan-wrapper {
+  flex: 0 0 282px;
+  width: 282px;
+  display: flex;
+  flex-direction: column;
+  scroll-snap-align: start;
+  border-radius: 1.25rem;
+  transition: transform var(--duration-normal) var(--ease-standard),
+              box-shadow var(--duration-normal) var(--ease-standard);
+}
+
+.plan-top-spacer {
+  height: 32px;
+}
+
+.plan-top-ribbon {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 1.15rem 1.15rem 0 0;
+  padding: 0 0.75rem;
+}
+
+.ribbon-current {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.ribbon-next {
+  background: linear-gradient(90deg, #a16207 0%, #d97706 100%);
+  color: #ffffff;
+}
+
+.tier-plan-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 1.15rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.tier-plan-wrapper.is-current-plan .tier-plan-card {
+  border: 2px solid var(--color-primary);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  box-shadow: var(--shadow-md);
+}
+
+.tier-plan-wrapper.is-next-plan .tier-plan-card {
+  border: 2px solid var(--color-accent);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  box-shadow: var(--shadow-md);
+}
+
+.plan-tier-badge {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.tier-icon-bronze {
+  color: #b45309;
+}
+
+.tier-icon-silver {
+  color: #64748b;
+}
+
+.plan-headline {
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+
+/* Pill trạng thái giữa thẻ */
+.plan-pill-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0.45rem 1rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.pill-current {
+  background-color: var(--color-primary-subtle);
+  border: 1px solid var(--color-primary);
+  color: var(--color-primary-text);
+}
+
+.pill-unlocked {
+  background-color: rgba(21, 128, 61, 0.1);
+  border: 1px solid rgba(21, 128, 61, 0.3);
+  color: var(--color-success-text);
+}
+
+.pill-locked {
+  background-color: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.pill-locked:hover {
+  border-color: var(--color-primary-text);
+  color: var(--color-primary-text);
+}
+
+/* Hộp con số ưu đãi & mốc chi tiêu */
+.plan-rate-box {
+  background-color: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.plan-discount-num {
+  font-size: 2rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.plan-inherit-box {
+  background-color: var(--color-primary-subtle);
+  border: 1px dashed var(--color-primary);
+  border-radius: var(--radius-sm);
+  color: var(--color-primary-text);
+  line-height: 1.4;
+}
+
+.plan-perk-icon {
+  width: 18px;
+  text-align: center;
+  color: var(--color-primary-text);
+  font-size: 0.85rem;
+}
+
+/* ==========================================================================
+   THÔNG TIN CÁ NHÂN & BẢNG BOOKING
+   ========================================================================== */
+.field-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.readonly-box {
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  padding: 0 0.85rem;
+  background-color: var(--color-surface-muted);
+  color: var(--color-text);
+  font-size: 0.925rem;
+  font-weight: 500;
+}
+
+.filter-addon {
+  background-color: var(--color-surface-muted);
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.filter-input {
+  min-height: 44px;
+  font-size: 0.95rem;
+  background-color: var(--color-surface-muted);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+@media (max-width: 767.98px) {
+  .filter-input {
+    font-size: 1rem;
+  }
+}
+
+.mobile-rental-card {
+  background-color: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.empty-box {
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-size: 0.925rem;
+}
+
+.modal-navy-header {
+  background-color: var(--color-navbar-bg);
+}
+
+.confirm-icon-box {
+  width: 56px;
+  height: 56px;
+  background-color: rgba(220, 38, 38, 0.12);
+  color: var(--color-danger-text);
+}
+
+.confirm-note {
+  background-color: var(--color-accent-subtle);
+  border: 1px solid var(--color-accent-border);
+  color: var(--color-accent-text);
+  border-radius: var(--radius-sm);
+}
+
+.border-top,
+.border-bottom {
+  border-color: var(--color-border) !important;
+}
+
+.object-fit-cover {
+  object-fit: cover;
 }
 </style>

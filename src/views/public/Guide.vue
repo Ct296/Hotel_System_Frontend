@@ -1,50 +1,62 @@
 <template>
-  <div class="bg-body-tertiary min-vh-100 pb-5">
-    
-    <!-- BANNER CHÍNH ĐỒNG BỘ -->
-    <div class="position-relative hero-section d-flex align-items-center justify-content-center text-center text-white shadow-sm">
-      <div class="hero-overlay"></div>
-      <div class="container py-4 position-relative z-2">
-        <h1 class="fw-bold text-uppercase mb-3 font-serif display-4 text-shadow-sm">Cẩm nang & Hướng dẫn lưu trú</h1>
-        <p class="lead mb-0 opacity-75 text-shadow-sm">Mọi thông tin quy trình đặt phòng, nhận phòng và khung giờ phụ thu tại ITHotel.</p>
+  <div class="public-page min-vh-100 pb-5">
+    <!-- BANNER ĐẦU TRANG GỌN GÀNG TRÊN MOBILE -->
+    <section class="position-relative hero-section d-flex align-items-center justify-content-center text-center text-white">
+      <div class="hero-overlay" aria-hidden="true"></div>
+      <div class="container position-relative z-2 px-3">
+        <span class="hero-eyebrow d-inline-flex align-items-center text-uppercase tracking-wider mb-2 px-3 py-1 rounded-pill">
+          Thông tin lưu trú
+        </span>
+        <h1 class="hero-title fw-bold mb-2 font-serif">Cẩm Nang &amp; Hướng Dẫn</h1>
+        <p class="hero-subtitle mb-0 mx-auto">Quy trình đặt phòng, nhận phòng và khung giờ phụ thu minh bạch tại ITHotel</p>
       </div>
-    </div>
-    
-    <div class="container my-5">
-      <!-- PHẦN 1: 2 THẺ HƯỚNG DẪN ĐẶT PHÒNG (ONLINE VS TRỰC TIẾP TẠI QUẦY) -->
+    </section>
+
+    <div class="container px-3 my-4 my-md-5">
+      <!-- PHẦN 1: 2 THẺ HƯỚNG DẪN ĐẶT PHÒNG -->
       <div class="text-center mb-4">
-        <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fw-bold mb-2">HÌNH THỨC ĐẶT PHÒNG</span>
+        <span class="badge badge-luxury rounded-pill px-3 py-1 mb-2">HÌNH THỨC ĐẶT PHÒNG</span>
         <h2 class="fw-bold text-body-emphasis font-serif">Quy Trình Dành Cho Quý Khách</h2>
-        <p class="text-body-secondary small">Chọn hình thức đặt phòng của bạn để xem hướng dẫn chi tiết từng bước.</p>
+        <p class="text-body-secondary small mb-0">Chọn hình thức đặt phòng của bạn để xem hướng dẫn chi tiết từng bước.</p>
       </div>
 
-      <!-- Nút chuyển 2 Thẻ (Tabs) -->
-      <div class="d-flex justify-content-center gap-3 mb-4 flex-wrap">
-        <button type="button" 
-                class="btn px-4 py-3 rounded-4 fw-bold shadow-sm transition-all"
-                :class="activeGuideTab === 'online' ? 'btn-primary' : 'bg-body text-body-emphasis border border-secondary-subtle'"
-                @click="activeGuideTab = 'online'">
-          <i class="fas fa-globe me-2"></i>1. Khách đặt trực tuyến trên Website
-        </button>
-        <button type="button" 
-                class="btn px-4 py-3 rounded-4 fw-bold shadow-sm transition-all"
-                :class="activeGuideTab === 'walkin' ? 'btn-primary' : 'bg-body text-body-emphasis border border-secondary-subtle'"
-                @click="activeGuideTab = 'walkin'">
-          <i class="fas fa-person-walking-luggage me-2"></i>2. Khách thuê trực tiếp tại Quầy Lễ tân
-        </button>
+      <!-- Segmented Pill Tabs -->
+      <div class="d-flex justify-content-center mb-4">
+        <div class="guide-segmented" role="tablist" aria-label="Chọn hình thức hướng dẫn">
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="activeGuideTab === 'online'"
+            class="guide-seg-btn"
+            :class="{ 'is-active': activeGuideTab === 'online' }"
+            @click="activeGuideTab = 'online'"
+          >
+            <i class="fas fa-globe me-2" aria-hidden="true"></i>Đặt trực tuyến (Online)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="activeGuideTab === 'walkin'"
+            class="guide-seg-btn"
+            :class="{ 'is-active': activeGuideTab === 'walkin' }"
+            @click="activeGuideTab = 'walkin'"
+          >
+            <i class="fas fa-person-walking-luggage me-2" aria-hidden="true"></i>Thuê tại quầy (Walk-in)
+          </button>
+        </div>
       </div>
 
       <!-- NỘI DUNG THẺ 1: KHÁCH ĐẶT ONLINE TRÊN WEB -->
-      <div v-if="activeGuideTab === 'online'" class="card border-0 shadow-sm rounded-4 bg-body p-4 p-lg-5 mb-5">
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 border-bottom border-secondary-subtle pb-3 mb-4">
+      <div v-if="activeGuideTab === 'online'" class="surface-card p-3 p-md-4 p-lg-5 mb-4">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 border-bottom pb-3 mb-4">
           <div>
-            <h4 class="fw-bold text-primary font-serif mb-1">
-              <i class="fas fa-laptop-code me-2"></i>Hướng dẫn Đặt phòng Trực tuyến (Online Booking)
+            <h4 class="fw-bold text-primary font-serif mb-1 fs-5">
+              <i class="fas fa-laptop-code me-2" aria-hidden="true"></i>Hướng dẫn Đặt phòng Trực tuyến (Online Booking)
             </h4>
             <p class="text-body-secondary small mb-0">Chủ động giữ phòng trước, thanh toán cọc qua VNPay và tích lũy hạng thẻ thành viên.</p>
           </div>
-          <router-link to="/rooms" class="btn btn-sm btn-dark rounded-pill px-3 py-2 fw-bold">
-            Đặt phòng ngay <i class="fas fa-arrow-right ms-1"></i>
+          <router-link to="/rooms" class="btn btn-sm btn-accent rounded-pill px-4 py-2 fw-bold">
+            Đặt phòng ngay <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
           </router-link>
         </div>
 
@@ -97,7 +109,7 @@
       </div>
 
       <!-- NỘI DUNG THẺ 2: KHÁCH THUÊ TRỰC TIẾP TẠI QUẦY (WALK-IN) -->
-      <div v-if="activeGuideTab === 'walkin'" class="card border-0 shadow-sm rounded-4 bg-body p-4 p-lg-5 mb-5">
+      <div v-if="activeGuideTab === 'walkin'" class="surface-card p-3 p-md-4 p-lg-5 mb-4">
         <div class="border-bottom border-secondary-subtle pb-3 mb-4">
           <h4 class="fw-bold text-success font-serif mb-1">
             <i class="fas fa-concierge-bell me-2"></i>Hướng dẫn Thuê phòng Trực tiếp tại Quầy (Walk-in)
@@ -138,7 +150,7 @@
 
           <div class="col-md-6 col-lg-3">
             <div class="p-3 rounded-4 bg-body-tertiary h-100 border border-secondary-subtle">
-              <div class="badge bg-dark rounded-pill mb-2 px-3 py-1">Bước 4</div>
+              <div class="badge bg-primary rounded-pill mb-2 px-3 py-1">Bước 4</div>
               <h6 class="fw-bold text-body-emphasis font-serif">Nhận chìa khóa & Tận hưởng</h6>
               <p class="small text-body-secondary mb-0">
                 Nhận thẻ từ/chìa khóa phòng. Trong quá trình lưu trú, bạn có thể bấm phím <strong>0</strong> trên điện thoại bàn để gọi thêm đồ ăn, thức uống, giặt ủi hoặc báo sự cố bất cứ lúc nào.
@@ -154,7 +166,7 @@
       </div>
 
       <!-- PHẦN 2: QUY ĐỊNH THỦ TỤC CHECK-IN TẠI QUẦY -->
-      <div class="card border-0 shadow-sm rounded-4 bg-body p-4 p-lg-5 mb-5">
+      <div class="surface-card p-3 p-md-4 p-lg-5 mb-4">
         <div class="row g-4 align-items-center">
           <div class="col-lg-7">
             <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 fw-bold mb-2">QUY ĐỊNH LƯU TRÚ BẮT BUỘC</span>
@@ -164,21 +176,21 @@
             </p>
             <ul class="list-unstyled small text-body-secondary mb-0">
               <li class="d-flex align-items-start mb-3">
-                <i class="fas fa-id-card text-primary fs-5 me-3 mt-1"></i>
+                <i class="fas fa-id-card text-primary fs-5 me-3 mt-1" aria-hidden="true"></i>
                 <div>
                   <strong class="text-body-emphasis d-block">1. Xuất trình giấy tờ tùy thân của TOÀN BỘ khách lưu trú:</strong>
                   Khi đặt phòng online chỉ cần thông tin người đại diện, nhưng khi nhận phòng tại quầy, <strong>tất cả Người lớn</strong> thực tế ở trong từng phòng bắt buộc phải xuất trình CCCD / CMND / Hộ chiếu hoặc tài khoản định danh VNeID hợp lệ để lễ tân ghi nhận vào danh sách khách của phòng đó. (Trẻ em đi cùng chỉ cần khai báo Họ tên).
                 </div>
               </li>
               <li class="d-flex align-items-start mb-3">
-                <i class="fas fa-user-Secret text-success fs-5 me-3 mt-1"></i>
+                <i class="fas fa-user-check text-success fs-5 me-3 mt-1" aria-hidden="true"></i>
                 <div>
                   <strong class="text-body-emphasis d-block">2. Trường hợp nhận phòng Đặt hộ:</strong>
                   Nếu quý khách được bạn bè/người thân hoặc công ty đặt phòng hộ, quý khách chỉ cần đọc <strong>Mã đơn đặt phòng</strong> hoặc <strong>Họ tên + Số điện thoại người nhận phòng</strong> đã đăng ký và xuất trình CCCD của mình để nhận chìa khóa.
                 </div>
               </li>
               <li class="d-flex align-items-start">
-                <i class="fas fa-hourglass-half text-danger fs-5 me-3 mt-1"></i>
+                <i class="fas fa-hourglass-half text-danger fs-5 me-3 mt-1" aria-hidden="true"></i>
                 <div>
                   <strong class="text-body-emphasis d-block">3. Thời hạn giữ phòng đối với đơn đã đặt cọc (Quy định No-show):</strong>
                   Hệ thống sẽ gửi email nhắc lịch trước giờ nhận phòng <strong>02 tiếng</strong>. Nếu quá giờ nhận phòng <strong>15 phút</strong> quý khách chưa đến, hệ thống sẽ gửi email cảnh báo khẩn. Quá <strong>60 phút</strong> kể từ giờ hẹn nhận phòng mà khách không có mặt và không liên hệ Hotline <strong>0901 000 001</strong>, đơn đặt phòng sẽ tự động hủy (No-show) và không hoàn lại tiền cọc.
@@ -188,9 +200,9 @@
           </div>
 
           <div class="col-lg-5">
-            <div class="p-4 rounded-4 bg-body-tertiary border border-secondary-subtle">
+            <div class="p-3 p-md-4 rounded-4 bg-body-secondary border border-secondary-subtle">
               <h6 class="fw-bold text-body-emphasis font-serif mb-3">
-                <i class="fas fa-clipboard-Check text-primary me-2"></i>Tóm tắt nhanh cho Khách hàng
+                <i class="fas fa-clipboard-check text-primary me-2" aria-hidden="true"></i>Tóm tắt nhanh cho Khách hàng
               </h6>
               <div class="d-flex justify-content-between py-2 border-bottom border-secondary-subtle small">
                 <span class="text-body-secondary">Thời gian giữ đơn chờ đóng cọc:</span>
@@ -218,7 +230,7 @@
       </div>
 
       <!-- PHẦN 3: THỜI GIAN CHECK-IN / CHECK-OUT & BẢNG PHỤ THU CHI TIẾT -->
-      <div class="card border-0 shadow-sm rounded-4 bg-body p-4 p-lg-5">
+      <div class="surface-card p-3 p-md-4 p-lg-5">
         <div class="text-center mb-4">
           <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-1 fw-bold mb-2">KHUNG GIỜ & PHỤ THU</span>
           <h3 class="fw-bold text-body-emphasis font-serif">Quy Định Thời Gian Nhận - Trả Phòng & Phụ Thu</h3>
@@ -258,7 +270,7 @@
             </h6>
             <div class="table-responsive border rounded-3">
               <table class="table table-hover align-middle mb-0 small">
-                <thead class="table-light">
+                <thead class="table-secondary">
                   <tr>
                     <th class="px-3 py-2">Khung giờ nhận phòng thực tế</th>
                     <th class="text-end px-3 py-2">Mức phụ thu (% Giá đêm)</th>
@@ -293,7 +305,7 @@
             </h6>
             <div class="table-responsive border rounded-3">
               <table class="table table-hover align-middle mb-0 small">
-                <thead class="table-light">
+                <thead class="table-secondary">
                   <tr>
                     <th class="px-3 py-2">Khung giờ trả phòng thực tế</th>
                     <th class="text-end px-3 py-2">Mức phụ thu (% Giá đêm)</th>
@@ -339,27 +351,65 @@ const activeGuideTab = ref('online') // 'online' | 'walkin'
 </script>
 
 <style scoped>
+.public-page {
+  background-color: var(--color-bg);
+}
 .hero-section {
-  min-height: auto;
-  padding: 120px 0;
+  padding: 2.75rem 0 3.5rem;
   background: url('https://images.unsplash.com/photo-1542314831-c6a4d1409e1c?auto=format&fit=crop&w=1920&q=80') center center / cover no-repeat;
+}
+@media (min-width: 768px) {
+  .hero-section {
+    padding: 4.5rem 0 5.25rem;
+  }
 }
 .hero-overlay {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.75));
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.5) 0%, rgba(15, 23, 42, 0.82) 100%);
   z-index: 1;
 }
-.text-shadow-sm {
-  text-shadow: 0 4px 12px rgba(0,0,0,0.5);
+.hero-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  background-color: rgba(254, 243, 199, 0.16);
+  color: #fde68a;
+  border: 1px solid rgba(253, 230, 138, 0.45);
 }
-.font-serif {
-  font-family: 'Playfair Display', serif !important;
+.hero-title {
+  font-size: clamp(1.65rem, 4.8vw, 2.65rem);
+  text-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 }
-.transition-all {
-  transition: all 0.25s ease;
+.hero-subtitle {
+  max-width: 580px;
+  font-size: clamp(0.9rem, 2vw, 1.05rem);
+  color: rgba(248, 250, 252, 0.88);
+}
+.guide-segmented {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  max-width: 520px;
+  padding: 4px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-xs);
+}
+.guide-seg-btn {
+  min-height: 44px;
+  padding: 0.45rem 0.75rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+              color var(--duration-fast) var(--ease-standard);
+}
+.guide-seg-btn.is-active {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
 }
 </style>

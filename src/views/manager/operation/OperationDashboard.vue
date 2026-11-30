@@ -8,48 +8,48 @@
     </div>
 
     <!-- HÀNG 1: THẺ KPI BÁO CÁO NHANH -->
-    <div class="row g-4 mb-4">
-      <div class="col-md-3">
+    <div class="row g-3 g-md-4 mb-4">
+      <div class="col-12 col-sm-6 col-xl-3">
         <div class="card border-0 shadow-sm rounded-4 h-100 bg-primary text-white">
           <div class="card-body p-4 d-flex justify-content-between align-items-center">
             <div>
-              <h6 class="text-white-50 fw-semibold mb-1">TỶ LỆ LẤP ĐẦY</h6>
+              <h6 class="text-white-50 fw-semibold mb-1 small">TỶ LỆ LẤP ĐẦY</h6>
               <h3 class="fw-bold mb-0">{{ kpi.occupancyRate }}%</h3>
             </div>
-            <div class="fs-1 text-white-50"><i class="fas fa-bed"></i></div>
+            <div class="fs-1 text-white-50" aria-hidden="true"><i class="fas fa-bed"></i></div>
           </div>
         </div>
       </div>
-      <div class="col-md-3">
+      <div class="col-12 col-sm-6 col-xl-3">
         <div class="card border-0 shadow-sm rounded-4 h-100 bg-success text-white">
           <div class="card-body p-4 d-flex justify-content-between align-items-center">
             <div>
-              <h6 class="text-white-50 fw-semibold mb-1">DOANH THU HÔM NAY</h6>
+              <h6 class="text-white-50 fw-semibold mb-1 small">DOANH THU HÔM NAY</h6>
               <h3 class="fw-bold mb-0">{{ formatPrice(kpi.todayRevenue) }}</h3>
             </div>
-            <div class="fs-1 text-white-50"><i class="fas fa-hand-holding-usd"></i></div>
+            <div class="fs-1 text-white-50" aria-hidden="true"><i class="fas fa-hand-holding-usd"></i></div>
           </div>
         </div>
       </div>
-      <div class="col-md-3">
+      <div class="col-12 col-sm-6 col-xl-3">
         <div class="card border-0 shadow-sm rounded-4 h-100 bg-warning text-dark">
           <div class="card-body p-4 d-flex justify-content-between align-items-center">
             <div>
-              <h6 class="text-dark-50 fw-semibold mb-1 opacity-75">CHECK-IN / OUT (NAY)</h6>
+              <h6 class="text-dark fw-semibold mb-1 opacity-75 small">CHECK-IN / OUT (NAY)</h6>
               <h3 class="fw-bold mb-0">{{ kpi.arrivals }} <span class="fs-5 opacity-50">/</span> {{ kpi.departures }}</h3>
             </div>
-            <div class="fs-1 opacity-50"><i class="fas fa-exchange-alt"></i></div>
+            <div class="fs-1 opacity-50" aria-hidden="true"><i class="fas fa-exchange-alt"></i></div>
           </div>
         </div>
       </div>
-      <div class="col-md-3">
+      <div class="col-12 col-sm-6 col-xl-3">
         <div class="card border-0 shadow-sm rounded-4 h-100 bg-danger text-white">
           <div class="card-body p-4 d-flex justify-content-between align-items-center">
             <div>
-              <h6 class="text-white-50 fw-semibold mb-1">PHÒNG BẢO TRÌ</h6>
+              <h6 class="text-white-50 fw-semibold mb-1 small">PHÒNG BẢO TRÌ</h6>
               <h3 class="fw-bold mb-0">{{ kpi.maintenanceRooms }}</h3>
             </div>
-            <div class="fs-1 text-white-50"><i class="fas fa-tools"></i></div>
+            <div class="fs-1 text-white-50" aria-hidden="true"><i class="fas fa-tools"></i></div>
           </div>
         </div>
       </div>
@@ -139,15 +139,15 @@
       <div class="col-lg-6">
         <div class="card border-0 shadow-sm rounded-4 h-100 bg-body-tertiary">
           <div class="card-header bg-transparent border-bottom-0 pt-4 pb-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <h6 class="fw-bold text-body-emphasis mb-0"><i class="fas fa-door-open text-primary me-2"></i>Top Loại phòng đặt nhiều</h6>
-            <div class="d-flex gap-2">
-              <select v-model="topRoomFilter.month" class="form-select form-select-sm bg-body">
-                <option v-for="m in 12" :key="m" :value="m">T{{ m }}</option>
+            <h6 class="fw-bold text-body-emphasis mb-0"><i class="fas fa-door-open text-primary me-2" aria-hidden="true"></i>Top Loại phòng đặt nhiều</h6>
+            <div class="d-flex align-items-center gap-2 flex-nowrap">
+              <select v-model="topRoomFilter.month" class="form-select form-select-sm bg-body w-auto fw-semibold" style="min-width: 84px;" aria-label="Chọn tháng thống kê phòng">
+                <option v-for="m in 12" :key="m" :value="m">Tháng {{ m }}</option>
               </select>
-              <select v-model="topRoomFilter.year" class="form-select form-select-sm bg-body">
+              <select v-model="topRoomFilter.year" class="form-select form-select-sm bg-body w-auto fw-semibold" style="min-width: 104px;" aria-label="Chọn năm thống kê phòng">
                 <option v-for="y in availableYears" :key="y" :value="y">{{ y }}</option>
               </select>
-              <button @click="exportTopRoomsTable" class="btn btn-sm btn-outline-success px-2" title="Xuất Excel"><i class="fas fa-file-excel"></i></button>
+              <button @click="exportTopRoomsTable" class="btn btn-sm btn-outline-success px-2 flex-shrink-0" title="Xuất Excel" aria-label="Xuất Excel Top loại phòng"><i class="fas fa-file-excel" aria-hidden="true"></i></button>
             </div>
           </div>
           <div class="card-body p-0">
@@ -175,15 +175,15 @@
       <div class="col-lg-6">
         <div class="card border-0 shadow-sm rounded-4 h-100 bg-body-tertiary">
           <div class="card-header bg-transparent border-bottom-0 pt-4 pb-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <h6 class="fw-bold text-body-emphasis mb-0"><i class="fas fa-star text-warning me-2"></i>Top Dịch vụ bán chạy</h6>
-            <div class="d-flex gap-2">
-              <select v-model="topServiceFilter.month" class="form-select form-select-sm bg-body">
-                <option v-for="m in 12" :key="m" :value="m">T{{ m }}</option>
+            <h6 class="fw-bold text-body-emphasis mb-0"><i class="fas fa-star text-warning me-2" aria-hidden="true"></i>Top Dịch vụ bán chạy</h6>
+            <div class="d-flex align-items-center gap-2 flex-nowrap">
+              <select v-model="topServiceFilter.month" class="form-select form-select-sm bg-body w-auto fw-semibold" style="min-width: 84px;" aria-label="Chọn tháng thống kê dịch vụ">
+                <option v-for="m in 12" :key="m" :value="m">Tháng {{ m }}</option>
               </select>
-              <select v-model="topServiceFilter.year" class="form-select form-select-sm bg-body">
+              <select v-model="topServiceFilter.year" class="form-select form-select-sm bg-body w-auto fw-semibold" style="min-width: 104px;" aria-label="Chọn năm thống kê dịch vụ">
                 <option v-for="y in availableYears" :key="y" :value="y">{{ y }}</option>
               </select>
-              <button @click="exportTopServicesTable" class="btn btn-sm btn-outline-success px-2" title="Xuất Excel"><i class="fas fa-file-excel"></i></button>
+              <button @click="exportTopServicesTable" class="btn btn-sm btn-outline-success px-2 flex-shrink-0" title="Xuất Excel" aria-label="Xuất Excel Top dịch vụ"><i class="fas fa-file-excel" aria-hidden="true"></i></button>
             </div>
           </div>
           <div class="card-body p-0">
@@ -194,7 +194,7 @@
                 </thead>
                 <tbody>
                   <tr v-for="(svc, idx) in topServicesList" :key="idx">
-                    <td class="px-4 fw-bold" :class="idx < 3 ? 'text-warning text-dark' : 'text-body-secondary'">#{{ idx + 1 }}</td>
+                    <td class="px-4 fw-bold" :class="idx < 3 ? 'text-warning' : 'text-body-secondary'">#{{ idx + 1 }}</td>
                     <td class="fw-semibold text-body-emphasis">{{ svc.name }}</td>
                     <td class="text-center">{{ svc.count }}</td>
                     <td class="text-end px-4 fw-bold text-success">{{ formatPrice(svc.revenue) }}</td>
@@ -213,13 +213,13 @@
       <div class="col-12">
         <div class="card border-0 shadow-sm rounded-4 h-100 bg-body-tertiary">
           <div class="card-header bg-transparent border-bottom-0 pt-4 pb-0 d-flex justify-content-between align-items-center flex-wrap gap-3">
-            <h6 class="fw-bold mb-0 text-body-emphasis"><i class="fas fa-chart-bar text-success me-2"></i>Doanh thu 12 Tháng (VNĐ)</h6>
-            <div class="d-flex gap-2">
-              <select v-model="filterRevenueYear" class="form-select form-select-sm fw-bold border-success text-success bg-body" style="width: 120px;">
+            <h6 class="fw-bold mb-0 text-body-emphasis"><i class="fas fa-chart-bar text-success me-2" aria-hidden="true"></i>Doanh thu 12 Tháng (VNĐ)</h6>
+            <div class="d-flex align-items-center gap-2">
+              <select v-model="filterRevenueYear" class="form-select form-select-sm fw-bold border-success text-success bg-body w-auto" style="min-width: 136px;" aria-label="Chọn năm doanh thu">
                 <option v-for="year in availableYears" :key="year" :value="year">Năm {{ year }}</option>
               </select>
-              <button @click="exportRevenueExcel" class="btn btn-sm btn-outline-success fw-bold" title="Xuất báo cáo doanh thu">
-                <i class="fas fa-file-excel me-1"></i> Xuất Excel
+              <button @click="exportRevenueExcel" class="btn btn-sm btn-outline-success fw-bold flex-shrink-0" title="Xuất báo cáo doanh thu">
+                <i class="fas fa-file-excel me-1" aria-hidden="true"></i> Xuất Excel
               </button>
             </div>
           </div>
@@ -237,17 +237,17 @@
       <div class="col-12">
         <div class="card border-0 shadow-sm rounded-4 h-100 bg-body-tertiary">
           <div class="card-header bg-transparent border-bottom-0 pt-4 pb-0 d-flex justify-content-between align-items-center flex-wrap gap-3">
-            <h6 class="fw-bold mb-0 text-body-emphasis"><i class="fas fa-chart-line text-primary me-2"></i>Số lượng sử dụng Dịch vụ (12 Tháng)</h6>
-            <div class="d-flex gap-2 flex-wrap">
-              <select v-model="filterServiceId" class="form-select form-select-sm fw-bold border-primary text-primary bg-body" style="width: 200px;">
+            <h6 class="fw-bold mb-0 text-body-emphasis"><i class="fas fa-chart-line text-primary me-2" aria-hidden="true"></i>Số lượng sử dụng Dịch vụ (12 Tháng)</h6>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <select v-model="filterServiceId" class="form-select form-select-sm fw-bold border-primary text-primary bg-body w-auto" style="min-width: 210px;" aria-label="Chọn dịch vụ">
                 <option value="ALL">-- Tất cả dịch vụ --</option>
                 <option v-for="svc in dbServicesList" :key="svc.id" :value="svc.id">{{ svc.name }}</option>
               </select>
-              <select v-model="filterServiceYear" class="form-select form-select-sm fw-bold border-primary text-primary bg-body" style="width: 120px;">
+              <select v-model="filterServiceYear" class="form-select form-select-sm fw-bold border-primary text-primary bg-body w-auto" style="min-width: 136px;" aria-label="Chọn năm sử dụng dịch vụ">
                 <option v-for="year in availableYears" :key="year" :value="year">Năm {{ year }}</option>
               </select>
-              <button @click="exportServiceExcel" class="btn btn-sm btn-outline-success fw-bold" title="Xuất dữ liệu dịch vụ">
-                <i class="fas fa-file-excel me-1"></i> Xuất Excel
+              <button @click="exportServiceExcel" class="btn btn-sm btn-outline-success fw-bold flex-shrink-0" title="Xuất dữ liệu dịch vụ">
+                <i class="fas fa-file-excel me-1" aria-hidden="true"></i> Xuất Excel
               </button>
             </div>
           </div>
@@ -368,8 +368,8 @@ const currentYear = new Date().getFullYear()
 const topRoomFilter = ref({ month: currentMonth, year: currentYear })
 const topServiceFilter = ref({ month: currentMonth, year: currentYear })
 
-const getChartTextColor = computed(() => themeStore.isDarkMode ? '#e9ecef' : '#212529')
-const getGridColor = computed(() => themeStore.isDarkMode ? '#495057' : '#e9ecef')
+const getChartTextColor = computed(() => themeStore.isDarkMode ? '#cbd5e1' : '#334155')
+const getGridColor = computed(() => themeStore.isDarkMode ? '#334155' : '#e2e8f0')
 
 const donutOptions = computed(() => ({
   responsive: true,
@@ -403,12 +403,20 @@ const lineOptions = computed(() => ({
   }
 }))
 
-// CẤU HÌNH BIỂU ĐỒ TRÒN
-const roomStatusCounts = ref([0, 0, 0, 0])
-const totalRooms = computed(() => roomStatusCounts.value.reduce((a,b) => a+b, 0))
+// CẤU HÌNH BIỂU ĐỒ TRÒN (Chỉ gồm 3 trạng thái cơ sở vật chất phòng: AVAILABLE, CLEANING, MAINTENANCE)
+const roomStatusCounts = ref([0, 0, 0])
+const normalizedOpRoomCounts = computed(() => {
+  const raw = roomStatusCounts.value
+  if (!Array.isArray(raw)) return [0, 0, 0]
+  if (raw.length === 4) {
+    return [Number(raw[0]) || 0, Number(raw[2]) || 0, Number(raw[3]) || 0]
+  }
+  return [Number(raw[0]) || 0, Number(raw[1]) || 0, Number(raw[2]) || 0]
+})
+const totalRooms = computed(() => normalizedOpRoomCounts.value.reduce((a, b) => a + b, 0))
 const roomStatusData = computed(() => ({
-  labels: ['Trống', 'Đang ở', 'Đang dọn', 'Bảo trì'],
-  datasets: [{ backgroundColor: ['#198754', '#dc3545', '#0dcaf0', '#ffc107'], data: roomStatusCounts.value }]
+  labels: ['Sẵn sàng', 'Đang dọn', 'Bảo trì'],
+  datasets: [{ backgroundColor: ['#16a34a', '#0284c7', '#dc2626'], data: normalizedOpRoomCounts.value }]
 }))
 
 const totalRoomTypeRev = computed(() => roomTypeRevValues.value.reduce((a,b) => a+b, 0))
@@ -512,7 +520,7 @@ const executeExcelExport = (data, filename, sheetName) => {
 
 // CÁC HÀM XUẤT EXCEL CỤ THỂ
 const exportRoomStatusExcel = () => {
-  const data = roomStatusData.value.labels.map((label, idx) => ({ 'Trạng thái': label, 'Số lượng': roomStatusCounts.value[idx] }))
+  const data = roomStatusData.value.labels.map((label, idx) => ({ 'Trạng thái': label, 'Số lượng': normalizedOpRoomCounts.value[idx] }))
   executeExcelExport(data, 'Trang_Thai_Phong', 'Trạng Thái')
 }
 

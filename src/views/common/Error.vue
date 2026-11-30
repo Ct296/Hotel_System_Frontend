@@ -1,23 +1,20 @@
 <template>
-  <div class="d-flex flex-column align-items-center justify-content-center min-vh-100 bg-body text-center px-3">
-    <!-- Icon minh họa lỗi -->
-    <div class="mb-4">
-      <div class="bg-danger-subtle text-danger d-inline-flex justify-content-center align-items-center rounded-circle shadow-sm" style="width: 80px; height: 80px;">
-        <i class="fas fa-exclamation-triangle" style="font-size: 2.5rem;"></i>
+  <div class="error-page d-flex flex-column align-items-center justify-content-center min-vh-100 px-3 py-5 text-center">
+    <div class="surface-card p-4 p-md-5 w-100" style="max-width: 500px;">
+      <div class="error-badge rounded-circle d-inline-flex justify-content-center align-items-center mb-3" aria-hidden="true">
+        <i class="fas fa-exclamation-triangle fs-2"></i>
       </div>
+
+      <h1 class="display-3 fw-bold font-serif text-primary mb-2">{{ errorCode }}</h1>
+      <h2 class="fs-4 mb-3 text-body-emphasis fw-bold">{{ errorTitle }}</h2>
+      <p class="text-body-secondary mb-4 mx-auto" style="line-height: 1.6;">
+        {{ errorMessage }}
+      </p>
+
+      <button @click="goHome" type="button" class="btn btn-primary px-4 py-2 rounded-pill fw-bold" style="min-height: 46px;">
+        <i class="fas fa-home me-2" aria-hidden="true"></i>Trở về trang chính
+      </button>
     </div>
-    
-    <!-- Nội dung lỗi động -->
-    <h1 class="display-1 fw-bold text-primary mb-2" style="letter-spacing: 2px;">{{ errorCode }}</h1>
-    <h3 class="mb-3 text-body-emphasis fw-bold">{{ errorTitle }}</h3>
-    <p class="text-body-secondary mb-4" style="max-width: 500px; line-height: 1.6;">
-      {{ errorMessage }}
-    </p>
-    
-    <!-- Nút điều hướng -->
-    <button @click="goHome" class="btn btn-primary px-4 py-3 fw-bold rounded-pill shadow-sm transition-all">
-      <i class="fas fa-home me-2"></i> Trở về Trang chủ
-    </button>
   </div>
 </template>
 
@@ -30,14 +27,12 @@ const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 
-// Lấy thông số lỗi từ URL (nếu có), mặc định là 404
 const errorCode = computed(() => route.query.code || '404')
-const errorTitle = computed(() => route.query.title || 'Ôi không! Không tìm thấy trang.')
-const errorMessage = computed(() => route.query.message || 'Trang bạn đang tìm kiếm không tồn tại, đã bị xóa hoặc bạn không có quyền truy cập.')
+const errorTitle = computed(() => route.query.title || 'Không tìm thấy trang yêu cầu')
+const errorMessage = computed(() => route.query.message || 'Trang bạn đang tìm kiếm không tồn tại, đã bị di chuyển hoặc bạn không có quyền truy cập.')
 
 const goHome = () => {
   if (authStore.isEmployee) {
-    // Điều hướng dựa theo vai trò của Employee
     if (authStore.isAdmin) {
       router.push('/employee/admin')
     } else if (authStore.isManager) {
@@ -46,18 +41,20 @@ const goHome = () => {
       router.push('/employee/staff/overview')
     }
   } else {
-    // Khách hàng hoặc người chưa đăng nhập
     router.push('/home')
   }
 }
 </script>
 
 <style scoped>
-.transition-all {
-  transition: all 0.3s ease;
+.error-page {
+  background-color: var(--color-bg);
 }
-.transition-all:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+
+.error-badge {
+  width: 72px;
+  height: 72px;
+  background-color: rgba(220, 38, 38, 0.12);
+  color: var(--color-danger-text);
 }
 </style>

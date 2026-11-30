@@ -2,19 +2,46 @@
   <div class="card border-0 shadow-sm rounded-4 mb-4 bg-body">
     <div class="card-header bg-transparent border-0 pt-4 pb-0">
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-        <div>
-          <h5 class="fw-bold mb-1 text-body-emphasis"><i class="fas fa-list-check me-2 text-primary"></i>Xử lý Booking & Khách đến</h5>
-          <p class="small text-body-secondary mb-0">Quản lý đơn chờ thu cọc, khách nhận phòng hôm nay và toàn bộ lịch đặt trước.</p>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <div>
+            <h5 class="fw-bold mb-1 text-body-emphasis">
+              <i class="fas fa-list-check me-2 text-primary" aria-hidden="true"></i>Xử lý Booking &amp; Khách đến
+            </h5>
+            <p class="small text-body-secondary mb-0">Quản lý đơn chờ thu cọc, khách nhận phòng hôm nay và toàn bộ lịch đặt trước.</p>
+          </div>
+          <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1 fw-semibold ms-lg-2">
+            Hiển thị {{ filteredBookings.length }} đơn
+          </span>
         </div>
 
-        <!-- Ô TÌM KIẾM NHANH -->
-        <div class="input-group input-group-sm shadow-sm" style="max-width: 340px;">
-          <span class="input-group-text bg-body-tertiary border-secondary-subtle text-body-secondary"><i class="fas fa-search"></i></span>
-          <input type="text" v-model="searchQuery" class="form-control bg-body text-body-emphasis border-secondary-subtle"
-                 placeholder="Tìm tên khách, CCCD, SĐT, mã đơn...">
-          <button v-if="searchQuery" class="btn btn-outline-secondary border-secondary-subtle" type="button" @click="searchQuery = ''" title="Xóa tìm kiếm">
-            <i class="fas fa-times"></i>
-          </button>
+        <!-- THANH LỌC, SẮP XẾP & TÌM KIẾM CHUẨN IPAD / DESKTOP -->
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <select v-model="filterStatus" class="form-select form-select-sm bg-body text-body-emphasis border-secondary-subtle w-auto shadow-sm" style="min-width: 148px;" aria-label="Lọc trạng thái đơn">
+            <option value="ALL">Mọi trạng thái</option>
+            <option value="PENDING">Chờ cọc</option>
+            <option value="CONFIRMED">Đã xác nhận</option>
+          </select>
+
+          <select v-model="filterRentalType" class="form-select form-select-sm bg-body text-body-emphasis border-secondary-subtle w-auto shadow-sm" style="min-width: 145px;" aria-label="Lọc hình thức thuê">
+            <option value="ALL">Mọi hình thức</option>
+            <option value="HOURLY">Thuê theo giờ</option>
+            <option value="DAILY">Qua đêm / Ngày</option>
+          </select>
+
+          <select v-model="sortOption" class="form-select form-select-sm bg-body text-body-emphasis border-secondary-subtle w-auto shadow-sm" style="min-width: 175px;" aria-label="Sắp xếp đơn đặt">
+            <option value="CHECKIN_ASC">Giờ nhận: Sớm nhất</option>
+            <option value="CHECKIN_DESC">Giờ nhận: Muộn nhất</option>
+            <option value="DEPOSIT_DESC">Tiền cọc: Cao → Thấp</option>
+          </select>
+
+          <div class="input-group input-group-sm shadow-sm" style="width: 260px;">
+            <span class="input-group-text bg-body-tertiary border-secondary-subtle text-body-secondary"><i class="fas fa-search" aria-hidden="true"></i></span>
+            <input type="text" v-model="searchQuery" class="form-control bg-body text-body-emphasis border-secondary-subtle"
+                   placeholder="Tên khách, CCCD, SĐT, mã đơn...">
+            <button v-if="hasActiveBookingFilters" class="btn btn-outline-secondary border-secondary-subtle" type="button" @click="resetBookingFilters" title="Đặt lại bộ lọc">
+              <i class="fas fa-rotate-left" aria-hidden="true"></i>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -45,9 +72,8 @@
 
       <div v-if="isLoading" class="text-center py-4"><div class="spinner-border text-primary"></div></div>
 
-      <!-- Bảng danh sách -->
-      <!-- Bảng danh sách -->
-      <div v-else class="table-responsive" style="overflow: visible;">
+      <!-- Bảng danh sách (Hỗ trợ vuốt ngang mượt trên iPad/Tablet) -->
+      <div v-else class="table-responsive" style="overflow-x: auto;">
         <table class="table align-middle mb-0">
           <thead class="text-body-secondary border-bottom border-secondary-subtle" style="font-size: 0.75rem;">
             <tr>
@@ -124,15 +150,18 @@
                 {{ b.depositAmount ? formatPrice(b.depositAmount) : (b.status === 'PENDING' ? 'Chưa tính' : 'Đã thu') }}
               </td>
 
-              <!-- Cột 6: Nút 3 gạch không viền giống trang Hạng phòng -->
-              <td class="text-end pe-4">
+              <!-- Cột 6: Nút thao tác vùng chạm chuẩn iPad -->
+              <td class="text-end pe-3">
                 <div class="dropdown">
-                  <button class="btn btn-link text-body-secondary p-0 shadow-none fs-5"
+                  <button class="btn btn-sm btn-light bg-body-tertiary border border-secondary-subtle text-body-emphasis d-inline-flex align-items-center justify-content-center rounded-circle"
+                          style="width: 38px; height: 38px;"
                           type="button"
                           data-bs-toggle="dropdown"
+                          data-bs-popper-config='{"strategy":"fixed"}'
                           aria-expanded="false"
+                          aria-label="Mở menu thao tác đơn đặt phòng"
                           title="Thao tác">
-                    <i class="fas fa-list"></i>
+                    <i class="fas fa-list" aria-hidden="true"></i>
                   </button>
                   <ul class="dropdown-menu dropdown-menu-end shadow-sm border-secondary-subtle rounded-3 py-2" style="min-width: 210px;">
                     <li>
@@ -545,6 +574,23 @@ const notification = ref({ type: '', message: '' })
 
 const activeTab = ref('today')
 const searchQuery = ref('')
+const filterStatus = ref('ALL')
+const filterRentalType = ref('ALL')
+const sortOption = ref('CHECKIN_ASC')
+
+const hasActiveBookingFilters = computed(() => (
+  Boolean(searchQuery.value.trim()) ||
+  filterStatus.value !== 'ALL' ||
+  filterRentalType.value !== 'ALL' ||
+  sortOption.value !== 'CHECKIN_ASC'
+))
+
+const resetBookingFilters = () => {
+  searchQuery.value = ''
+  filterStatus.value = 'ALL'
+  filterRentalType.value = 'ALL'
+  sortOption.value = 'CHECKIN_ASC'
+}
 
 const showDetailModal = ref(false)
 const selectedBookingDetail = ref(null)
@@ -581,29 +627,48 @@ const baseBookingsByTab = computed(() => {
 })
 
 const filteredBookings = computed(() => {
+  let list = [...baseBookingsByTab.value]
+
+  if (filterStatus.value !== 'ALL') {
+    list = list.filter(b => b.status === filterStatus.value)
+  }
+
+  if (filterRentalType.value !== 'ALL') {
+    list = list.filter(b => (b.rentalDetails || []).some(d => d.rentalType === filterRentalType.value))
+  }
+
   const q = searchQuery.value.toLowerCase().trim()
-  if (!q) return baseBookingsByTab.value
+  if (q) {
+    list = list.filter(b => {
+      const rentalIdMatch = b.id?.toLowerCase().includes(q)
+      const u = b.customer?.user
+      const bookerName = `${u?.lastName || ''} ${u?.firstName || ''}`.toLowerCase()
+      const bookerPid = (u?.pid || '').toLowerCase()
+      const bookerPhone = (u?.phoneNumber || '').toLowerCase()
 
-  return baseBookingsByTab.value.filter(b => {
-    const rentalIdMatch = b.id?.toLowerCase().includes(q)
-    const u = b.customer?.user
-    const bookerName = `${u?.lastName || ''} ${u?.firstName || ''}`.toLowerCase()
-    const bookerPid = (u?.pid || '').toLowerCase()
-    const bookerPhone = (u?.phoneNumber || '').toLowerCase()
+      const bookerMatch = bookerName.includes(q) || bookerPid.includes(q) || bookerPhone.includes(q)
 
-    const bookerMatch = bookerName.includes(q) || bookerPid.includes(q) || bookerPhone.includes(q)
+      const detailMatch = (b.rentalDetails || []).some(d => {
+        const roomMatch = (d.room?.name || '').toLowerCase().includes(q)
+        const guestMatch = (d.rentalGuests || []).some(g =>
+          (g.fullName || '').toLowerCase().includes(q) ||
+          (g.pid || '').toLowerCase().includes(q) ||
+          (g.phoneNumber || '').toLowerCase().includes(q)
+        )
+        return roomMatch || guestMatch
+      })
 
-    const detailMatch = (b.rentalDetails || []).some(d => {
-      const roomMatch = (d.room?.name || '').toLowerCase().includes(q)
-      const guestMatch = (d.rentalGuests || []).some(g =>
-        (g.fullName || '').toLowerCase().includes(q) ||
-        (g.pid || '').toLowerCase().includes(q) ||
-        (g.phoneNumber || '').toLowerCase().includes(q)
-      )
-      return roomMatch || guestMatch
+      return rentalIdMatch || bookerMatch || detailMatch
     })
+  }
 
-    return rentalIdMatch || bookerMatch || detailMatch
+  return list.sort((a, b) => {
+    if (sortOption.value === 'DEPOSIT_DESC') {
+      return (b.depositAmount || 0) - (a.depositAmount || 0)
+    }
+    const dateA = new Date(a.rentalDetails?.[0]?.checkinDate || 0).getTime()
+    const dateB = new Date(b.rentalDetails?.[0]?.checkinDate || 0).getTime()
+    return sortOption.value === 'CHECKIN_DESC' ? dateB - dateA : dateA - dateB
   })
 })
 

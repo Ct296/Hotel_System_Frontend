@@ -5,8 +5,8 @@
         <h3 class="fw-bold text-body-emphasis mb-1">Quản lý Phòng Vật Lý</h3>
         <p class="text-body-secondary small mb-0">Thêm phòng thực tế, gán loại phòng và tải ảnh lên.</p>
       </div>
-      <button @click="openCreateModal" class="btn fw-bold px-4 shadow-sm" style="background-color: #6366f1; color: white; border: none; height: 38px;">
-        <i class="fas fa-plus me-2"></i> THÊM PHÒNG
+      <button @click="openCreateModal" class="btn btn-primary fw-bold px-4 shadow-sm" style="min-height: 40px;">
+        <i class="fas fa-plus me-2" aria-hidden="true"></i>THÊM PHÒNG
       </button>
     </div>
 
@@ -19,40 +19,61 @@
     <!-- KHỐI QUẢN LÝ DANH SÁCH -->
     <div class="card border-0 shadow-sm rounded-4 bg-body-tertiary">
       
-      <!-- HEADER: THANH CÔNG CỤ -->
+      <!-- HEADER: THANH LỌC, TÌM KIẾM & SẮP XẾP TRỰC QUAN -->
       <div class="card-header bg-transparent border-bottom-0 pt-4 pb-3">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-          
-          <div class="d-flex align-items-center gap-2 flex-wrap flex-grow-1">
-            <!-- Nút Lọc Mở Rộng -->
-            <div class="dropdown">
-              <button class="btn btn-outline-secondary bg-body text-body-emphasis border-secondary-subtle px-3 shadow-sm d-flex align-items-center justify-content-center" style="height: 38px;" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <i class="fas fa-filter text-secondary"></i>
-              </button>
-              <div class="dropdown-menu shadow-lg border-0 p-3 rounded-4" style="width: 280px;">
-                <h6 class="dropdown-header fw-bold text-body-emphasis px-0 mb-2">Bộ lọc phòng</h6>
-                <div class="mb-3">
-                  <label class="form-label small fw-semibold text-body-secondary mb-1">Trạng thái phòng</label>
-                  <select v-model="filterStatus" class="form-select form-select-sm bg-body">
-                    <option value="ALL">Tất cả Trạng thái</option>
-                    <option v-for="st in roomStatuses" :key="st" :value="st">{{ st }}</option>
-                  </select>
-                </div>
-              </div>
-            </div>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h5 class="fw-bold text-body-emphasis mb-0">
+              <i class="fas fa-door-open me-2 text-primary" aria-hidden="true"></i>Danh sách Phòng vật lý
+            </h5>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1 fw-semibold">
+              Hiển thị {{ filteredRooms.length }} / {{ rooms.length }} phòng
+            </span>
+          </div>
+          <button v-if="hasActiveFilters" @click="resetFilters" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold" type="button">
+            <i class="fas fa-rotate-left me-1" aria-hidden="true"></i>Đặt lại bộ lọc
+          </button>
+        </div>
 
-            <!-- Thanh tìm kiếm & Nút Làm Mới -->
-            <div class="input-group shadow-sm" style="max-width: 320px;">
-              <span class="input-group-text bg-body border-secondary-subtle text-secondary bg-transparent">
-                <i class="fas fa-search"></i>
+        <div class="row g-2 align-items-center">
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="input-group input-group-sm shadow-sm">
+              <span class="input-group-text bg-body border-secondary-subtle text-secondary">
+                <i class="fas fa-search" aria-hidden="true"></i>
               </span>
-              <input type="text" v-model="searchQuery" class="form-control bg-body border-secondary-subtle border-start-0 ps-0 shadow-none text-body-emphasis" placeholder="Tìm tên phòng, loại phòng...">
-              <button @click="resetFilters" class="btn btn-outline-secondary bg-body border-secondary-subtle text-body-emphasis" type="button" title="Làm mới bộ lọc & tìm kiếm">
-                <i class="fas fa-sync-alt"></i>
-              </button>
+              <input type="text" v-model="searchQuery" class="form-control bg-body border-secondary-subtle border-start-0 ps-0 shadow-none text-body-emphasis" placeholder="Tìm số phòng, hạng phòng, tầng...">
             </div>
           </div>
 
+          <div class="col-6 col-md-6 col-xl-2">
+            <select v-model="filterStatus" class="form-select form-select-sm bg-body text-body-emphasis border-secondary-subtle shadow-sm" aria-label="Lọc trạng thái phòng">
+              <option value="ALL">Mọi trạng thái</option>
+              <option v-for="st in roomStatuses" :key="st" :value="st">{{ getStatusLabel(st) }}</option>
+            </select>
+          </div>
+
+          <div class="col-6 col-md-4 col-xl-3">
+            <select v-model="filterRoomType" class="form-select form-select-sm bg-body text-body-emphasis border-secondary-subtle shadow-sm" aria-label="Lọc theo hạng phòng">
+              <option value="ALL">Mọi hạng phòng</option>
+              <option v-for="rt in roomTypes" :key="rt.id" :value="rt.id">{{ rt.name }}</option>
+            </select>
+          </div>
+
+          <div class="col-6 col-md-4 col-xl-2">
+            <select v-model="filterLocation" class="form-select form-select-sm bg-body text-body-emphasis border-secondary-subtle shadow-sm" aria-label="Lọc theo tầng">
+              <option value="ALL">Mọi tầng / vị trí</option>
+              <option v-for="loc in uniqueLocations" :key="loc" :value="loc">{{ loc }}</option>
+            </select>
+          </div>
+
+          <div class="col-6 col-md-4 col-xl-2">
+            <select v-model="sortOption" class="form-select form-select-sm bg-body text-body-emphasis border-secondary-subtle shadow-sm" aria-label="Sắp xếp phòng">
+              <option value="NAME_ASC">Số phòng: Tăng dần</option>
+              <option value="NAME_DESC">Số phòng: Giảm dần</option>
+              <option value="TYPE_ASC">Hạng phòng: A → Z</option>
+              <option value="IMAGES_DESC">Số ảnh: Nhiều nhất</option>
+            </select>
+          </div>
         </div>
       </div>
       
@@ -96,7 +117,7 @@
                 <td class="text-center fw-semibold text-body-secondary">{{ getPrimaryImageCount(r) }}</td>
                 <td class="text-center fw-semibold text-body-secondary">{{ getSecondaryImageCount(r) }}</td>
                 <td class="text-center">
-                  <span :class="getStatusBadgeClass(r.status)" class="badge rounded-pill fw-bold">{{ r.status }}</span>
+                  <span :class="getStatusBadgeClass(r.status)" class="badge rounded-pill fw-bold px-3 py-1">{{ getStatusLabel(r.status) }}</span>
                 </td>
                 <td class="text-end px-4">
                   <div class="dropdown">
@@ -158,7 +179,7 @@
                 <div class="col-md-6">
                   <label class="form-label fw-semibold text-body-secondary">Trạng thái <span class="text-danger">*</span></label>
                   <select v-model="form.status" class="form-select bg-body fw-bold text-body-emphasis" :class="getStatusTextClass(form.status)" required>
-                    <option v-for="st in roomStatuses" :key="st" :value="st">{{ st }}</option>
+                    <option v-for="st in roomStatuses" :key="st" :value="st">{{ getStatusLabel(st) }}</option>
                   </select>
                 </div>
               </div>
@@ -266,32 +287,71 @@ const currentPrimaryImage = ref(null)
 const currentSecondaryImages = ref([])
 const selectedImagesToDelete = ref([])
 
-// Tính năng Tìm kiếm & Lọc
+// Tính năng Tìm kiếm, Lọc & Sắp xếp
 const searchQuery = ref('')
 const filterStatus = ref('ALL')
+const filterRoomType = ref('ALL')
+const filterLocation = ref('ALL')
+const sortOption = ref('NAME_ASC')
+
+const uniqueLocations = computed(() => {
+  const set = new Set()
+  rooms.value.forEach(r => {
+    if (r.location) set.add(r.location)
+  })
+  return Array.from(set).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }))
+})
+
+const hasActiveFilters = computed(() => (
+  Boolean(searchQuery.value.trim()) ||
+  filterStatus.value !== 'ALL' ||
+  filterRoomType.value !== 'ALL' ||
+  filterLocation.value !== 'ALL' ||
+  sortOption.value !== 'NAME_ASC'
+))
 
 const resetFilters = () => {
   searchQuery.value = ''
   filterStatus.value = 'ALL'
+  filterRoomType.value = 'ALL'
+  filterLocation.value = 'ALL'
+  sortOption.value = 'NAME_ASC'
 }
 
 const filteredRooms = computed(() => {
-  let result = rooms.value
+  let result = [...rooms.value]
 
-  // 1. Lọc theo trạng thái
   if (filterStatus.value !== 'ALL') {
     result = result.filter(r => r.status === filterStatus.value)
   }
+  if (filterRoomType.value !== 'ALL') {
+    result = result.filter(r => r.roomType?.id === filterRoomType.value)
+  }
+  if (filterLocation.value !== 'ALL') {
+    result = result.filter(r => r.location === filterLocation.value)
+  }
 
-  // 2. Tìm kiếm theo tên hoặc loại phòng
   if (searchQuery.value.trim()) {
     const q = searchQuery.value.toLowerCase().trim()
-    result = result.filter(r => 
-      r.name?.toLowerCase().includes(q) || r.roomType?.name?.toLowerCase().includes(q)
+    result = result.filter(r =>
+      r.name?.toLowerCase().includes(q) ||
+      r.roomType?.name?.toLowerCase().includes(q) ||
+      r.location?.toLowerCase().includes(q)
     )
   }
 
-  return result
+  return result.sort((a, b) => {
+    if (sortOption.value === 'NAME_DESC') {
+      return (b.name || '').localeCompare(a.name || '', 'vi', { numeric: true })
+    }
+    if (sortOption.value === 'TYPE_ASC') {
+      return (a.roomType?.name || '').localeCompare(b.roomType?.name || '', 'vi')
+    }
+    if (sortOption.value === 'IMAGES_DESC') {
+      return (b.images?.length || 0) - (a.images?.length || 0)
+    }
+    return (a.name || '').localeCompare(b.name || '', 'vi', { numeric: true })
+  })
 })
 
 const showNotification = (type, message) => {
@@ -299,18 +359,25 @@ const showNotification = (type, message) => {
   setTimeout(() => notification.value.message = '', 5000)
 }
 
-// Xử lý Class Trạng Thái
+// Xử lý Nhãn & Class Trạng Thái (Chuẩn 3 trạng thái RoomStatus: AVAILABLE, CLEANING, MAINTENANCE)
+const getStatusLabel = (status) => {
+  if (status === 'AVAILABLE') return 'Phòng trống'
+  if (status === 'CLEANING') return 'Đang dọn dẹp'
+  if (status === 'MAINTENANCE') return 'Đang bảo trì'
+  return status
+}
+
 const getStatusBadgeClass = (status) => {
-  if (status === 'AVAILABLE') return 'bg-success-subtle text-success'
-  if (status === 'OCCUPIED') return 'bg-danger-subtle text-danger'
-  if (status === 'MAINTENANCE') return 'bg-warning-subtle text-warning'
-  return 'bg-secondary'
+  if (status === 'AVAILABLE') return 'bg-success-subtle text-success border border-success-subtle'
+  if (status === 'CLEANING') return 'bg-info-subtle text-info-emphasis border border-info-subtle'
+  if (status === 'MAINTENANCE') return 'bg-warning-subtle text-warning-emphasis border border-warning-subtle'
+  return 'bg-secondary-subtle text-secondary-emphasis'
 }
 
 const getStatusTextClass = (status) => {
   if (status === 'AVAILABLE') return 'text-success'
-  if (status === 'OCCUPIED') return 'text-danger'
-  if (status === 'MAINTENANCE') return 'text-warning'
+  if (status === 'CLEANING') return 'text-info-emphasis'
+  if (status === 'MAINTENANCE') return 'text-warning-emphasis'
   return 'text-body'
 }
 

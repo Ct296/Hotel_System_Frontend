@@ -13,45 +13,45 @@
       {{ notification.message }}
     </div>
 
-    <!-- Thống kê nhanh -->
+    <!-- Thống kê nhanh (2x2 trên iPad, 4 cột trên màn hình lớn) -->
     <div class="row g-3 mb-4">
-      <div class="col-md-3">
+      <div class="col-12 col-sm-6 col-xl-3">
         <div class="card border-0 shadow-sm bg-primary text-white h-100 rounded-4">
           <div class="card-body">
             <h6 class="text-uppercase mb-2 opacity-75 small fw-bold">Tổng Nhân Sự</h6>
-            <h3 class="mb-0 fw-bold">{{ dashboardData.staffCount || 0 }} <i class="fas fa-users float-end opacity-50"></i></h3>
+            <h3 class="mb-0 fw-bold">{{ dashboardData.staffCount || 0 }} <i class="fas fa-users float-end opacity-50" aria-hidden="true"></i></h3>
           </div>
         </div>
       </div>
-      <div class="col-md-3">
+      <div class="col-12 col-sm-6 col-xl-3">
         <div class="card border-0 shadow-sm bg-success text-white h-100 rounded-4">
           <div class="card-body">
             <h6 class="text-uppercase mb-2 opacity-75 small fw-bold">Ca Làm Tháng Này</h6>
-            <h3 class="mb-0 fw-bold">{{ dashboardData.scheduleCount || 0 }} <i class="fas fa-calendar-alt float-end opacity-50"></i></h3>
+            <h3 class="mb-0 fw-bold">{{ dashboardData.scheduleCount || 0 }} <i class="fas fa-calendar-alt float-end opacity-50" aria-hidden="true"></i></h3>
           </div>
         </div>
       </div>
-      <div class="col-md-3">
+      <div class="col-12 col-sm-6 col-xl-3">
         <div class="card border-0 shadow-sm bg-warning text-dark h-100 rounded-4">
           <div class="card-body">
-            <h6 class="text-uppercase mb-2 opacity-75 small fw-bold opacity-75">Đang Phân Công</h6>
-            <h3 class="mb-0 fw-bold">{{ dashboardData.activeAssignmentCount || 0 }} <i class="fas fa-user-clock float-end opacity-50"></i></h3>
+            <h6 class="text-uppercase mb-2 opacity-75 small fw-bold">Đang Phân Công</h6>
+            <h3 class="mb-0 fw-bold">{{ dashboardData.activeAssignmentCount || 0 }} <i class="fas fa-user-clock float-end opacity-50" aria-hidden="true"></i></h3>
           </div>
         </div>
       </div>
-      <div class="col-md-3">
+      <div class="col-12 col-sm-6 col-xl-3">
         <div class="card border-0 shadow-sm bg-danger text-white h-100 rounded-4">
           <div class="card-body">
             <h6 class="text-uppercase mb-2 opacity-75 small fw-bold">Vắng Mặt / Trễ</h6>
-            <h3 class="mb-0 fw-bold">{{ dashboardData.missedAttendanceCount || 0 }} <i class="fas fa-exclamation-circle float-end opacity-50"></i></h3>
+            <h3 class="mb-0 fw-bold">{{ dashboardData.missedAttendanceCount || 0 }} <i class="fas fa-exclamation-circle float-end opacity-50" aria-hidden="true"></i></h3>
           </div>
         </div>
       </div>
     </div>
 
     <div class="row g-4">
-      <!-- Cột Trái: Lịch -->
-      <div class="col-md-5">
+      <!-- Cột Trái: Lịch (Full chiều ngang trên iPad dọc để dễ chạm ô ngày) -->
+      <div class="col-12 col-xl-5">
         <div class="card border-0 shadow-sm rounded-4 h-100 bg-body-tertiary">
           <div class="card-header bg-transparent border-0 pt-4 pb-0 d-flex justify-content-between align-items-center">
             <h5 class="fw-bold mb-0 text-primary">
@@ -93,7 +93,7 @@
       </div>
 
       <!-- Cột Phải: Danh sách ca làm của ngày được chọn -->
-      <div class="col-md-7">
+      <div class="col-12 col-xl-7">
         <div class="card border-0 shadow-sm rounded-4 h-100 bg-body-tertiary">
           <div class="card-header bg-transparent border-0 pt-4 pb-3 d-flex justify-content-between align-items-center border-bottom border-secondary-subtle">
             <h5 class="fw-bold mb-0 text-body-emphasis">

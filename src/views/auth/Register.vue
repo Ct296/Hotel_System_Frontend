@@ -1,121 +1,146 @@
 <template>
-  <div class="d-flex align-items-center justify-content-center min-vh-100 bg-body-tertiary py-5">
-    <div class="card shadow-lg p-4 p-md-5 bg-body" style="width: 100%; max-width: 600px; border-radius: 1.2rem; border: none;">
+  <div class="auth-page d-flex align-items-center justify-content-center min-vh-100 py-4 px-3">
+    <div class="surface-card auth-card p-4 p-sm-5 w-100" style="max-width: 620px;">
       <div class="text-center mb-4">
-        <h3 class="fw-bold text-primary mb-1">Tạo tài khoản</h3>
-        <p class="text-body-secondary small">Đăng ký thành viên ITHotel</p>
+        <router-link to="/home" class="d-inline-flex align-items-center gap-2 text-decoration-none mb-2">
+          <span class="auth-brand-badge d-inline-flex align-items-center justify-content-center" aria-hidden="true">
+            <i class="fas fa-hotel"></i>
+          </span>
+          <span class="font-serif fw-bold fs-3 text-body-emphasis">
+            <span class="text-accent">IT</span>Hotel
+          </span>
+        </router-link>
+        <h1 class="fs-5 fw-bold text-body-emphasis mb-1">Đăng ký thành viên</h1>
+        <p class="text-body-secondary small mb-0">Tích điểm hạng thẻ &amp; quản lý đặt phòng trực tuyến</p>
       </div>
 
-      <div v-if="errorMsg" class="alert alert-danger py-2 text-center small fw-semibold shadow-sm">{{ errorMsg }}</div>
-      <div v-if="successMsg" class="alert alert-success py-2 text-center small fw-semibold shadow-sm">{{ successMsg }}</div>
+      <div v-if="errorMsg" class="alert alert-danger py-2 px-3 text-center small fw-semibold shadow-sm" role="alert">
+        <i class="fas fa-exclamation-triangle me-1" aria-hidden="true"></i>{{ errorMsg }}
+      </div>
+      <div v-if="successMsg" class="alert alert-success py-2 px-3 text-center small fw-semibold shadow-sm" role="status">
+        <i class="fas fa-check-circle me-1" aria-hidden="true"></i>{{ successMsg }}
+      </div>
 
       <!-- BƯỚC 1: ĐIỀN THÔNG TIN -->
       <form v-if="step === 1" @submit.prevent="handleRegister">
-        <!-- THÔNG BÁO ĐỒNG BỘ ĐIỂM TÍCH LŨY CHO KHÁCH TỪNG LƯU TRÚ -->
-        <div class="alert alert-warning border-warning border-start border-4 py-2 px-3 small mb-4 shadow-sm text-body-emphasis">
-          <i class="fas fa-crown text-warning me-2"></i>
-          <strong>Lưu ý:</strong> Nếu bạn đã từng nghỉ tại ITHotel, hãy nhập đúng CCCD và SĐT để hệ thống tự động đồng bộ điểm tích lũy.
+        <!-- THÔNG BÁO ĐỒNG BỘ ĐIỂM TÍCH LŨY -->
+        <div class="loyalty-notice p-3 small mb-4 d-flex align-items-start gap-2">
+          <i class="fas fa-crown mt-1 flex-shrink-0" aria-hidden="true"></i>
+          <span>
+            <strong>Lưu ý:</strong> Nếu bạn đã từng nghỉ tại ITHotel, hãy nhập đúng <strong>CCCD</strong> và <strong>SĐT</strong> để hệ thống tự động đồng bộ điểm tích lũy.
+          </span>
         </div>
 
-        <div class="row g-3">
-          <div class="col-md-6 mb-2">
-            <label class="form-label fw-semibold text-body-secondary small">Họ</label>
-            <input v-model="form.lastName" type="text" class="form-control bg-body-tertiary text-body-emphasis" required />
+        <div class="row g-3 mb-2">
+          <div class="col-6">
+            <label for="regLastName" class="form-label auth-label">Họ &amp; Tên đệm</label>
+            <input id="regLastName" v-model="form.lastName" type="text" autocomplete="family-name" class="form-control auth-input" required>
           </div>
-          <div class="col-md-6 mb-2">
-            <label class="form-label fw-semibold text-body-secondary small">Tên</label>
-            <input v-model="form.firstName" type="text" class="form-control bg-body-tertiary text-body-emphasis" required />
+          <div class="col-6">
+            <label for="regFirstName" class="form-label auth-label">Tên</label>
+            <input id="regFirstName" v-model="form.firstName" type="text" autocomplete="given-name" class="form-control auth-input" required>
           </div>
-        </div>
 
-        <div class="mb-3">
-          <label class="form-label fw-semibold text-body-secondary small">Email</label>
-          <input v-model="form.email" type="email" class="form-control bg-body-tertiary text-body-emphasis" required />
-        </div>
+          <div class="col-12">
+            <label for="regEmail" class="form-label auth-label">Email</label>
+            <input id="regEmail" v-model="form.email" type="email" autocomplete="email" class="form-control auth-input" placeholder="name@example.com" required>
+          </div>
 
-        <div class="row g-3">
-          <div class="col-md-6 mb-2">
-            <label class="form-label fw-semibold text-body-secondary small">Số điện thoại</label>
-            <input v-model="form.phoneNumber" type="text" class="form-control bg-body-tertiary text-body-emphasis" required />
+          <div class="col-12 col-sm-6">
+            <label for="regPhone" class="form-label auth-label">Số điện thoại</label>
+            <input id="regPhone" v-model="form.phoneNumber" type="tel" inputmode="tel" autocomplete="tel" class="form-control auth-input" required>
           </div>
-          <div class="col-md-6 mb-2">
-            <label class="form-label fw-semibold text-body-secondary small">CCCD / Hộ chiếu</label>
-            <input v-model="form.pid" type="text" class="form-control bg-body-tertiary text-body-emphasis" required />
+          <div class="col-12 col-sm-6">
+            <label for="regPid" class="form-label auth-label">CCCD / Hộ chiếu</label>
+            <input id="regPid" v-model="form.pid" type="text" class="form-control auth-input" required>
           </div>
-          
-          <div class="col-md-4 mb-2">
-            <label class="form-label fw-semibold text-body-secondary small">Ngày sinh</label>
-            <input v-model="form.dateOfBirth" type="date" class="form-control bg-body-tertiary text-body-emphasis" required />
+
+          <div class="col-6 col-sm-4">
+            <label for="regDob" class="form-label auth-label">Ngày sinh</label>
+            <input id="regDob" v-model="form.dateOfBirth" type="date" autocomplete="bday" class="form-control auth-input" required>
           </div>
-          <div class="col-md-4 mb-2">
-            <label class="form-label fw-semibold text-body-secondary small">Giới tính</label>
-            <select v-model="form.sex" class="form-select bg-body-tertiary text-body-emphasis" required>
+          <div class="col-6 col-sm-4">
+            <label for="regSex" class="form-label auth-label">Giới tính</label>
+            <select id="regSex" v-model="form.sex" class="form-select auth-input" required>
               <option value="MALE">Nam</option>
               <option value="FEMALE">Nữ</option>
               <option value="UNSPECIFIED">Khác</option>
             </select>
           </div>
-          <div class="col-md-4 mb-2">
-            <label class="form-label fw-semibold text-body-secondary small">Quốc tịch</label>
-            <input v-model="form.nationality" type="text" class="form-control bg-body-tertiary text-body-emphasis" required placeholder="Việt Nam" />
+          <div class="col-12 col-sm-4">
+            <label for="regNationality" class="form-label auth-label">Quốc tịch</label>
+            <input id="regNationality" v-model="form.nationality" type="text" autocomplete="country-name" class="form-control auth-input" required placeholder="Việt Nam">
+          </div>
+
+          <div class="col-12 col-sm-6">
+            <label for="regPassword" class="form-label auth-label">Mật khẩu</label>
+            <input id="regPassword" v-model="form.password" type="password" autocomplete="new-password" class="form-control auth-input" minlength="8" placeholder="Tối thiểu 8 ký tự" required>
+          </div>
+          <div class="col-12 col-sm-6">
+            <label for="regConfirmPassword" class="form-label auth-label">Xác nhận mật khẩu</label>
+            <input id="regConfirmPassword" v-model="form.confirmPassword" type="password" autocomplete="new-password" class="form-control auth-input" minlength="8" placeholder="Nhập lại mật khẩu" required>
           </div>
         </div>
 
-        <div class="row g-3 mb-4">
-          <div class="col-md-6">
-            <label class="form-label fw-semibold text-body-secondary small">Mật khẩu</label>
-            <input v-model="form.password" type="password" class="form-control bg-body-tertiary text-body-emphasis" minlength="8" required />
-          </div>
-          <div class="col-md-6">
-            <label class="form-label fw-semibold text-body-secondary small">Xác nhận mật khẩu</label>
-            <input v-model="form.confirmPassword" type="password" class="form-control bg-body-tertiary text-body-emphasis" minlength="8" required />
-          </div>
-        </div>
-
-        <button type="submit" class="btn btn-primary w-100 fw-bold py-3 rounded-pill shadow-sm" :disabled="isLoading">
-          <span v-if="isLoading" class="spinner-border spinner-border-sm me-2"></span>
-          ĐĂNG KÝ
+        <button type="submit" class="btn btn-accent w-100 auth-submit-btn fw-bold rounded-pill shadow-sm mt-3" :disabled="isLoading">
+          <span v-if="isLoading" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          <span>Đăng ký tài khoản</span>
         </button>
       </form>
 
       <!-- BƯỚC 2: NHẬP MÃ OTP -->
       <form v-if="step === 2" @submit.prevent="handleVerify">
-        <div class="alert alert-info py-3 small text-center mb-4 bg-info-subtle border-0 shadow-sm text-info-emphasis">
-          Mã xác thực 6 số đã được gửi tới email <br><strong>{{ form.email }}</strong>.<br> Vui lòng kiểm tra hộp thư.
-        </div>
-        
-        <div class="mb-4 text-center">
-          <label class="form-label fw-bold text-body-secondary mb-3">NHẬP MÃ OTP</label>
-          <input v-model="otp" type="text" class="form-control form-control-lg text-center fw-bold bg-body-tertiary text-body-emphasis border-primary shadow-sm" style="letter-spacing: 5px; font-size: 1.5rem;" maxlength="6" required />
+        <div class="otp-sent-box p-3 small text-center mb-4">
+          Mã xác thực 6 chữ số đã được gửi tới email <br>
+          <strong class="text-body-emphasis">{{ form.email }}</strong>.<br>
+          Vui lòng kiểm tra hộp thư của bạn.
         </div>
 
-        <button type="submit" class="btn btn-success w-100 fw-bold py-3 rounded-pill shadow-sm" :disabled="isLoading">
-          <span v-if="isLoading" class="spinner-border spinner-border-sm me-2"></span>
-          XÁC THỰC
+        <div class="mb-4 text-center">
+          <label for="regOtpInput" class="form-label auth-label mb-2">Nhập mã OTP</label>
+          <input
+            id="regOtpInput"
+            v-model="otp"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            class="form-control otp-input text-center fw-bold fs-4"
+            maxlength="6"
+            placeholder="000000"
+            required
+          >
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 auth-submit-btn fw-bold rounded-pill shadow-sm" :disabled="isLoading">
+          <span v-if="isLoading" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          <span>Xác thực đăng ký</span>
         </button>
 
         <div class="text-center mt-3">
-          <button type="button" class="btn btn-link text-decoration-none small text-body-secondary fw-semibold transition-all" @click="resendOtp" :disabled="isLoading">
+          <button type="button" class="btn btn-link text-decoration-none small text-primary fw-semibold" @click="resendOtp" :disabled="isLoading">
             Gửi lại mã OTP
           </button>
         </div>
       </form>
 
-      <div v-if="step === 1" class="text-center mt-4 pt-3 border-top border-secondary-subtle">
+      <div v-if="step === 1" class="text-center mt-4 pt-3 border-top">
         <span class="text-body-secondary small">Đã có tài khoản? </span>
         <router-link to="/login" class="text-decoration-none fw-bold small text-primary">Đăng nhập</router-link>
       </div>
       <div class="text-center mt-3">
-        <router-link to="/home" class="text-decoration-none text-body-secondary small transition-all"><i class="fas fa-arrow-left me-1"></i> Quay lại trang chủ</router-link>
+        <router-link to="/home" class="back-home-link text-decoration-none small d-inline-flex align-items-center gap-1">
+          <i class="fas fa-arrow-left" aria-hidden="true"></i>
+          <span>Quay lại trang chủ</span>
+        </router-link>
       </div>
     </div>
-  </div>
-  <!-- MODAL ĐĂNG KÝ THÀNH CÔNG (Thay cho alert mặc định) -->
-    <div v-if="showSuccessModal" class="modal fade show" tabindex="-1" style="display: block; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(2px); z-index: 1080;">
-      <div class="modal-dialog modal-dialog-centered modal-sm">
-        <div class="modal-content border-0 shadow-lg rounded-4 bg-body">
+
+    <!-- MODAL ĐĂNG KÝ THÀNH CÔNG -->
+    <div v-if="showSuccessModal" class="modal fade show" tabindex="-1" role="dialog" aria-modal="true" style="display: block; background: rgba(2, 6, 23, 0.6); backdrop-filter: blur(3px); z-index: 1080;">
+      <div class="modal-dialog modal-dialog-centered modal-sm px-2">
+        <div class="modal-content border-0 shadow-lg rounded-4">
           <div class="modal-header border-0 pb-0 justify-content-center mt-3">
-            <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 72px; height: 72px; font-size: 2.2rem;">
+            <div class="success-icon-circle rounded-circle d-inline-flex align-items-center justify-content-center" aria-hidden="true">
               <i class="fas fa-check-circle"></i>
             </div>
           </div>
@@ -124,13 +149,14 @@
             <p class="text-body-secondary small mb-0">{{ successModalMsg }}</p>
           </div>
           <div class="modal-footer border-0 pt-0 pb-4 px-4">
-            <button type="button" class="btn btn-success w-100 fw-bold py-2 rounded-pill shadow-sm" @click="goToLogin">
-              Đăng nhập ngay <i class="fas fa-arrow-right ms-1"></i>
+            <button type="button" class="btn btn-primary w-100 fw-bold py-2 rounded-pill shadow-sm" @click="goToLogin">
+              Đăng nhập ngay <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
             </button>
           </div>
         </div>
       </div>
     </div>
+  </div>
 </template>
 
 <script setup>
@@ -141,12 +167,12 @@ import api from '../../utils/axios'
 const showSuccessModal = ref(false)
 const successModalMsg = ref('')
 
+const router = useRouter()
+
 const goToLogin = () => {
   showSuccessModal.value = false
   router.push('/login')
 }
-
-const router = useRouter()
 
 const step = ref(1)
 const isLoading = ref(false)
@@ -160,7 +186,7 @@ const form = reactive({
   email: '',
   phoneNumber: '',
   pid: '',
-  sex: 'MALE', 
+  sex: 'MALE',
   dateOfBirth: '',
   nationality: 'Việt Nam',
   password: '',
@@ -171,7 +197,7 @@ const handleRegister = async () => {
   errorMsg.value = ''
   successMsg.value = ''
   isLoading.value = true
-  
+
   try {
     const res = await api.post('/api/auth/register', form)
     successMsg.value = res.data.message
@@ -202,7 +228,7 @@ const resendOtp = async () => {
   errorMsg.value = ''
   successMsg.value = ''
   isLoading.value = true
-  
+
   try {
     const res = await api.post('/api/auth/register/resend-otp')
     successMsg.value = res.data.message
@@ -215,10 +241,83 @@ const resendOtp = async () => {
 </script>
 
 <style scoped>
-.transition-all {
-  transition: all 0.2s ease-in-out;
+.auth-page {
+  background-color: var(--color-bg);
 }
-.transition-all:hover {
-  color: #0d6efd !important;
+
+.auth-card {
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.auth-brand-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  color: #1e3a8a;
+  font-size: 1.05rem;
+}
+
+.loyalty-notice {
+  background-color: var(--color-accent-subtle);
+  color: var(--color-accent-text);
+  border: 1px solid var(--color-accent-border);
+  border-radius: var(--radius-md);
+}
+
+.otp-sent-box {
+  background-color: var(--color-primary-subtle);
+  color: var(--color-primary-text);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  border-radius: var(--radius-md);
+}
+
+.auth-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  margin-bottom: 0.3rem;
+}
+
+.auth-input {
+  min-height: 46px;
+  font-size: 1rem;
+  background-color: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.otp-input {
+  min-height: 52px;
+  letter-spacing: 0.45rem;
+  background-color: var(--color-surface-muted);
+  border: 2px solid var(--color-primary);
+  color: var(--color-text);
+}
+
+.auth-submit-btn {
+  min-height: 48px;
+}
+
+.success-icon-circle {
+  width: 68px;
+  height: 68px;
+  font-size: 2rem;
+  background-color: rgba(21, 128, 61, 0.14);
+  color: var(--color-success-text);
+}
+
+.border-top {
+  border-color: var(--color-border) !important;
+}
+
+.back-home-link {
+  color: var(--color-text-muted);
+  min-height: 36px;
+}
+
+.back-home-link:hover {
+  color: var(--color-primary-text);
 }
 </style>

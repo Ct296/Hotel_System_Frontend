@@ -1,64 +1,77 @@
 <template>
-  <div class="bg-body-tertiary min-vh-100 pb-5">
-    
-    <!-- BANNER CHÍNH ĐÃ ĐỒNG BỘ -->
-    <div class="position-relative hero-section d-flex align-items-center justify-content-center text-center text-white shadow-sm">
-      <div class="hero-overlay"></div>
-      <div class="container py-4 position-relative z-2">
-        <h1 class="fw-bold text-uppercase mb-3 font-serif display-4 text-shadow-sm">Về ITHotel</h1>
-        <p class="lead mb-0 opacity-75 text-shadow-sm">Nơi kiến tạo những trải nghiệm nghỉ dưỡng đẳng cấp nhất.</p>
+  <div class="public-page min-vh-100 pb-5">
+    <!-- BANNER ĐẦU TRANG -->
+    <section class="position-relative hero-section d-flex align-items-center justify-content-center text-center text-white">
+      <div class="hero-overlay" aria-hidden="true"></div>
+      <div class="container position-relative z-2 px-3">
+        <span class="hero-eyebrow d-inline-flex align-items-center text-uppercase tracking-wider mb-2 px-3 py-1 rounded-pill">
+          Câu chuyện thương hiệu
+        </span>
+        <h1 class="hero-title fw-bold mb-2 font-serif">Về ITHotel</h1>
+        <p class="hero-subtitle mb-0 mx-auto">Nơi kiến tạo những trải nghiệm nghỉ dưỡng tinh tế và đáng nhớ</p>
       </div>
-    </div>
+    </section>
 
-    <div class="container my-5">
-      <div class="row align-items-center mb-5">
-        <div class="col-md-6 mb-4 mb-md-0">
-          <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80" alt="Hotel View" class="img-fluid rounded-4 shadow-lg">
+    <div class="container px-3 my-4 my-md-5">
+      <div class="row g-4 align-items-center mb-5">
+        <div class="col-12 col-lg-6">
+          <img
+            src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80"
+            alt="Không gian nghỉ dưỡng tại ITHotel"
+            loading="lazy"
+            class="img-fluid rounded-4 shadow-md w-100 object-fit-cover"
+            style="max-height: 380px;"
+          >
         </div>
-        <div class="col-md-6 ps-md-5">
-          <h6 class="text-primary fw-bold text-uppercase mb-2">Câu chuyện của chúng tôi</h6>
-          <h2 class="fw-bold mb-4 text-body-emphasis font-serif">Chào mừng đến với hệ thống ITHotel</h2>
-          <p class="text-body-secondary mb-3" style="line-height: 1.8;">
-            Được thành lập vào năm 2026 bởi <strong>IT Group</strong>, ITHotel ra đời với sứ mệnh mang đến một không gian nghỉ dưỡng sang trọng, hiện đại nhưng vẫn giữ được nét ấm cúng, gần gũi như chính ngôi nhà của bạn.
+        <div class="col-12 col-lg-6 ps-lg-4">
+          <span class="badge badge-luxury rounded-pill px-3 py-1 mb-2 text-uppercase tracking-wider">
+            Khởi nguồn từ 2026
+          </span>
+          <h2 class="fw-bold mb-3 text-body-emphasis font-serif">Chào mừng đến với hệ thống ITHotel</h2>
+          <p class="text-body-secondary mb-3" style="line-height: 1.75;">
+            Được phát triển bởi <strong>IT Group</strong>, ITHotel ra đời với sứ mệnh kết hợp tiêu chuẩn lưu trú 5 sao sang trọng cùng nền tảng công nghệ quản trị thông minh, mang lại sự thuận tiện tối đa cho từng vị khách.
           </p>
-          <p class="text-body-secondary mb-4" style="line-height: 1.8;">
-            Tọa lạc tại trung tâm thành phố, chúng tôi tự hào sở hữu hệ thống phòng nghỉ đa dạng, dịch vụ chăm sóc khách hàng 24/7 chuyên nghiệp và các tiện ích giải trí đỉnh cao. Dù bạn đi công tác hay nghỉ dưỡng, ITHotel luôn là sự lựa chọn hàng đầu.
+          <p class="text-body-secondary mb-4" style="line-height: 1.75;">
+            Tọa lạc tại trung tâm Quận Ninh Kiều, TP. Cần Thơ, chúng tôi sở hữu hệ thống phòng nghỉ đa dạng, đặt phòng linh hoạt theo giờ hoặc qua đêm và dịch vụ hỗ trợ 24/7 tận tâm.
           </p>
-          <router-link to="/rooms" class="btn btn-primary px-4 py-2 fw-bold rounded-pill shadow-sm">Khám phá phòng nghỉ <i class="fas fa-arrow-right ms-2"></i></router-link>
+          <router-link to="/rooms" class="btn btn-accent px-4 py-2 fw-bold rounded-pill shadow-sm" style="min-height: 44px; display: inline-flex; align-items: center;">
+            <span>Khám phá phòng nghỉ</span>
+            <i class="fas fa-arrow-right ms-2" aria-hidden="true"></i>
+          </router-link>
         </div>
       </div>
 
-      <div class="text-center mb-5 mt-5">
-        <h2 class="fw-bold text-body-emphasis font-serif">Tại sao chọn ITHotel?</h2>
-        <div class="bg-warning mx-auto mt-2 mb-4" style="width: 60px; height: 3px;"></div>
+      <div class="text-center mb-4">
+        <h2 class="fw-bold text-body-emphasis font-serif">Giá Trị Khác Biệt Tại ITHotel</h2>
+        <div class="section-divider mx-auto mt-2"></div>
       </div>
 
-      <div class="row g-4 text-center">
-        <div class="col-md-4">
-          <div class="card h-100 border-0 shadow-sm p-4 hover-top rounded-4 bg-body">
-            <div class="text-primary mb-3">
-              <i class="fas fa-bed fa-3x"></i>
+      <div class="row g-3 g-md-4 text-center">
+        <div class="col-12 col-md-4">
+          <div class="surface-card h-100 p-4 feature-card">
+            <div class="feature-icon icon-navy mx-auto mb-3 d-inline-flex align-items-center justify-content-center" aria-hidden="true">
+              <i class="fas fa-bed fs-3"></i>
             </div>
-            <h5 class="fw-bold text-body-emphasis font-serif">Phòng nghỉ tiện nghi</h5>
-            <p class="text-body-secondary small">Hệ thống phòng ốc thiết kế hiện đại, trang bị nội thất cao cấp bảo đảm giấc ngủ ngon.</p>
+            <h3 class="fs-5 fw-bold text-body-emphasis font-serif mb-2">Phòng nghỉ tiện nghi</h3>
+            <p class="text-body-secondary small mb-0">Không gian thiết kế hiện đại, trang bị nội thất tuyển chọn bảo đảm sự riêng tư và giấc ngủ trọn vẹn.</p>
           </div>
         </div>
-        <div class="col-md-4">
-          <div class="card h-100 border-0 shadow-sm p-4 hover-top rounded-4 bg-body">
-            <div class="text-warning mb-3">
-              <i class="fas fa-star fa-3x"></i>
+        <div class="col-12 col-md-4">
+          <div class="surface-card h-100 p-4 feature-card">
+            <div class="feature-icon icon-gold mx-auto mb-3 d-inline-flex align-items-center justify-content-center" aria-hidden="true">
+              <i class="fas fa-star fs-3"></i>
             </div>
-            <h5 class="fw-bold text-body-emphasis font-serif">Dịch vụ 5 sao</h5>
-            <p class="text-body-secondary small">Đội ngũ nhân viên chuyên nghiệp, tận tâm, sẵn sàng hỗ trợ khách hàng 24/7.</p>
+            <h3 class="fs-5 fw-bold text-body-emphasis font-serif mb-2">Dịch vụ chuẩn 5 sao</h3>
+            <p class="text-body-secondary small mb-0">Đội ngũ lễ tân chuyên nghiệp kết hợp Trợ lý ảo AI sẵn sàng tư vấn và phục vụ quý khách 24/7.</p>
           </div>
         </div>
-        <div class="col-md-4">
-          <div class="card h-100 border-0 shadow-sm p-4 hover-top rounded-4 bg-body">
-            <div class="text-success mb-3">
-              <i class="fas fa-utensils fa-3x"></i>
+        <div class="col-12 col-md-4">
+          <div class="surface-card h-100 p-4 feature-card">
+            <div class="feature-icon icon-green mx-auto mb-3 d-inline-flex align-items-center justify-content-center" aria-hidden="true">
+              <i class="fas fa-utensils fs-3"></i>
             </div>
-            <h5 class="fw-bold text-body-emphasis font-serif">Ẩm thực đa dạng</h5>
-            <p class="text-body-secondary small">Thưởng thức tinh hoa ẩm thực Á - Âu tại chuỗi nhà hàng sang trọng ngay bên trong khách sạn.</p>
+            <h3 class="fs-5 fw-bold text-body-emphasis font-serif mb-2">Ẩm thực tại phòng</h3>
+            <p class="text-body-secondary small mb-0">Thực đơn món Á - Âu đa dạng phục vụ trực tiếp tận phòng và thanh toán minh bạch khi trả phòng.</p>
           </div>
         </div>
       </div>
@@ -70,28 +83,83 @@
 </script>
 
 <style scoped>
-/* CSS ĐỒNG BỘ BANNER */
-.hero-section {
-  min-height: auto;
-  padding: 120px 0;
-  background: url('https://images.unsplash.com/photo-1542314831-c6a4d1409e1c?auto=format&fit=crop&w=1920&q=80') center center / cover no-repeat;
-}
-.hero-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.75));
-  z-index: 1;
-}
-.text-shadow-sm {
-  text-shadow: 0 4px 12px rgba(0,0,0,0.5);
+.public-page {
+  background-color: var(--color-bg);
 }
 
-.font-serif {
-  font-family: 'Playfair Display', serif !important;
+.hero-section {
+  padding: 2.75rem 0 3.5rem;
+  background: url('https://images.unsplash.com/photo-1542314831-c6a4d1409e1c?auto=format&fit=crop&w=1920&q=80') center center / cover no-repeat;
 }
-.hover-top { transition: transform 0.3s ease; }
-.hover-top:hover { transform: translateY(-10px); }
+
+@media (min-width: 768px) {
+  .hero-section {
+    padding: 4.5rem 0 5.25rem;
+  }
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.5) 0%, rgba(15, 23, 42, 0.82) 100%);
+  z-index: 1;
+}
+
+.hero-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  background-color: rgba(254, 243, 199, 0.16);
+  color: #fde68a;
+  border: 1px solid rgba(253, 230, 138, 0.45);
+}
+
+.hero-title {
+  font-size: clamp(1.65rem, 4.8vw, 2.65rem);
+  text-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.hero-subtitle {
+  max-width: 540px;
+  font-size: clamp(0.9rem, 2vw, 1.05rem);
+  color: rgba(248, 250, 252, 0.88);
+}
+
+.section-divider {
+  width: 56px;
+  height: 3px;
+  border-radius: 3px;
+  background-color: var(--color-accent);
+}
+
+.feature-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: var(--radius-md);
+}
+
+.icon-navy {
+  background-color: var(--color-primary-subtle);
+  color: var(--color-primary-text);
+}
+
+.icon-gold {
+  background-color: var(--color-accent-subtle);
+  color: var(--color-accent-text);
+}
+
+.icon-green {
+  background-color: rgba(21, 128, 61, 0.12);
+  color: var(--color-success-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+.object-fit-cover {
+  object-fit: cover;
+}
 </style>

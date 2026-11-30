@@ -14,24 +14,30 @@
       <button type="button" class="btn-close" @click="notification.message = ''"></button>
     </div>
 
-    <!-- Bảng Tabs -->
-    <ul class="nav nav-pills mb-4 gap-2" id="pricing-tab" role="tablist">
+    <!-- Bảng Tabs điều khiển bằng Vue State -->
+    <ul class="nav nav-pills mb-4 gap-2 flex-nowrap overflow-x-auto" role="tablist">
       <li class="nav-item" role="presentation">
-        <button class="nav-link active fw-bold px-4 rounded-pill" id="events-tab" data-bs-toggle="pill" data-bs-target="#events" type="button" role="tab">
-          <i class="fas fa-tags me-2"></i>1. Sự kiện / Chương trình
+        <button class="nav-link fw-bold px-4 rounded-pill text-nowrap d-inline-flex align-items-center gap-2" :class="{ active: activeMainTab === 'events' }" type="button" role="tab" @click="activeMainTab = 'events'">
+          <span><i class="fas fa-tags me-2" aria-hidden="true"></i>1. Sự kiện / Chương trình</span>
+          <span class="badge rounded-pill" :class="activeMainTab === 'events' ? 'bg-white text-primary' : 'bg-primary-subtle text-primary'">
+            {{ priceRates.length }}
+          </span>
         </button>
       </li>
       <li class="nav-item" role="presentation">
-        <button class="nav-link fw-bold px-4 rounded-pill" id="periods-tab" data-bs-toggle="pill" data-bs-target="#periods" type="button" role="tab">
-          <i class="fas fa-calendar-alt me-2"></i>2. Kỳ áp dụng
+        <button class="nav-link fw-bold px-4 rounded-pill text-nowrap d-inline-flex align-items-center gap-2" :class="{ active: activeMainTab === 'periods' }" type="button" role="tab" @click="activeMainTab = 'periods'">
+          <span><i class="fas fa-calendar-alt me-2" aria-hidden="true"></i>2. Kỳ áp dụng</span>
+          <span class="badge rounded-pill" :class="activeMainTab === 'periods' ? 'bg-white text-primary' : 'bg-primary-subtle text-primary'">
+            {{ appliedPeriods.length }}
+          </span>
         </button>
       </li>
     </ul>
 
-    <div class="tab-content" id="pricing-tabContent">
+    <div class="tab-content">
       
       <!-- TAB 1: SỰ KIỆN / CHƯƠNG TRÌNH -->
-      <div class="tab-pane fade show active" id="events" role="tabpanel">
+      <div v-if="activeMainTab === 'events'" role="tabpanel">
         <div class="row g-4">
           <!-- Form tạo sự kiện -->
           <div class="col-lg-4">
@@ -78,23 +84,42 @@
           <!-- Bảng danh sách sự kiện -->
           <div class="col-lg-8">
             <div class="card border-0 shadow-sm rounded-4 h-100 bg-body-tertiary">
-              <div class="card-body p-0">
+              <div class="card-header bg-transparent border-bottom-0 pt-4 pb-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span class="fw-bold text-body-emphasis">Danh sách Chương trình ({{ filteredPriceRates.length }})</span>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <select v-model="prTypeFilter" class="form-select form-select-sm bg-body text-body-emphasis border-secondary-subtle w-auto shadow-sm" style="min-width: 155px;" aria-label="Lọc loại chương trình">
+                    <option value="ALL">Mọi hình thức</option>
+                    <option value="DISCOUNT">Giảm giá (-%)</option>
+                    <option value="SURCHARGE">Phụ thu (+%)</option>
+                  </select>
+                  <div class="input-group input-group-sm shadow-sm" style="width: 220px;">
+                    <span class="input-group-text bg-body border-secondary-subtle"><i class="fas fa-search text-body-secondary" aria-hidden="true"></i></span>
+                    <input type="text" v-model="prSearchQuery" class="form-control bg-body text-body-emphasis border-secondary-subtle" placeholder="Tìm tên chiến dịch...">
+                  </div>
+                </div>
+              </div>
+              <div class="card-body p-0 mt-2">
                 <div class="table-responsive">
                   <table class="table table-hover align-middle mb-0">
                     <thead class="table-secondary">
                       <tr>
                         <th class="px-4 py-3">Tên chiến dịch</th>
-                        <th class="py-3 text-end">Biến động (%)</th>
+                        <th class="py-3 text-center">Phân loại</th>
+                        <th class="py-3 text-end">Mức điều chỉnh</th>
                         <th class="py-3 text-end px-4">Thao tác</th>
                       </tr>
                     </thead>
                     <tbody>
-                      <tr v-if="priceRates.length === 0"><td colspan="3" class="text-center py-4 text-body-secondary">Chưa có chương trình nào.</td></tr>
-                      <tr v-else v-for="pr in priceRates" :key="pr.id" :class="{'table-active': prForm.priceRateId === pr.id}">
+                      <tr v-if="filteredPriceRates.length === 0"><td colspan="4" class="text-center py-4 text-body-secondary">Không có chương trình phù hợp.</td></tr>
+                      <tr v-else v-for="pr in filteredPriceRates" :key="pr.id" :class="{'table-active': prForm.priceRateId === pr.id}">
                         <td class="px-4 fw-bold text-body-emphasis">{{ pr.eventName }}</td>
-                        <td class="text-end fw-bold" :class="pr.surchargeAmount < 0 ? 'text-danger' : 'text-success'">
-                          <i :class="pr.surchargeAmount < 0 ? 'fas fa-arrow-down' : 'fas fa-arrow-up'" class="me-1"></i>
-                          {{ Math.abs(pr.surchargeAmount) }} %
+                        <td class="text-center">
+                          <span v-if="pr.surchargeAmount < 0" class="badge rounded-pill bg-success-subtle text-success border border-success-subtle">Khuyến mãi</span>
+                          <span v-else-if="pr.surchargeAmount > 0" class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle">Phụ thu</span>
+                          <span v-else class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis">Tiêu chuẩn</span>
+                        </td>
+                        <td class="text-end fw-bold" :class="pr.surchargeAmount < 0 ? 'text-success' : (pr.surchargeAmount > 0 ? 'text-danger' : 'text-body-secondary')">
+                          {{ pr.surchargeAmount < 0 ? `-${Math.abs(pr.surchargeAmount)}%` : (pr.surchargeAmount > 0 ? `+${Math.abs(pr.surchargeAmount)}%` : '0%') }}
                         </td>
                         <td class="text-end px-4">
                           <template v-if="canEditOrDeletePR(pr.id)">
@@ -131,7 +156,7 @@
       </div>
 
       <!-- TAB 2: KỲ ÁP DỤNG -->
-      <div class="tab-pane fade" id="periods" role="tabpanel">
+      <div v-if="activeMainTab === 'periods'" role="tabpanel">
         <div class="row g-4">
           <!-- Form tạo kỳ áp dụng -->
           <div class="col-lg-4">
@@ -180,16 +205,31 @@
           <div class="col-lg-8">
             <div class="card border-0 shadow-sm rounded-4 h-100 bg-body-tertiary">
               <div class="card-header bg-transparent border-bottom-0 pt-4 pb-2 d-flex justify-content-between align-items-center flex-wrap gap-3">
-                <!-- NAV NGANG NHỎ -->
-                <ul class="nav nav-pills custom-nav-pills small" id="period-filter-tabs">
+                <!-- NAV NGANG NHỎ KÈM BỘ ĐẾM SỐ LƯỢNG NHANH -->
+                <ul class="nav nav-pills custom-nav-pills small gap-1" id="period-filter-tabs">
                   <li class="nav-item">
-                    <button class="nav-link rounded-pill py-1 px-3 fw-bold" :class="{ 'active': periodFilter === 'ACTIVE' }" @click="periodFilter = 'ACTIVE'">Đang áp dụng</button>
+                    <button class="nav-link rounded-pill py-1 px-3 fw-bold d-inline-flex align-items-center gap-2" :class="{ 'active': periodFilter === 'ACTIVE' }" type="button" @click="periodFilter = 'ACTIVE'">
+                      <span>Đang áp dụng</span>
+                      <span class="badge rounded-pill" :class="periodFilter === 'ACTIVE' ? 'bg-white text-primary' : 'bg-success-subtle text-success'">
+                        {{ periodCounts.active }}
+                      </span>
+                    </button>
                   </li>
                   <li class="nav-item">
-                    <button class="nav-link rounded-pill py-1 px-3 fw-bold" :class="{ 'active': periodFilter === 'UPCOMING' }" @click="periodFilter = 'UPCOMING'">Sắp diễn ra</button>
+                    <button class="nav-link rounded-pill py-1 px-3 fw-bold d-inline-flex align-items-center gap-2" :class="{ 'active': periodFilter === 'UPCOMING' }" type="button" @click="periodFilter = 'UPCOMING'">
+                      <span>Sắp diễn ra</span>
+                      <span class="badge rounded-pill" :class="periodFilter === 'UPCOMING' ? 'bg-white text-primary' : 'bg-info-subtle text-info-emphasis'">
+                        {{ periodCounts.upcoming }}
+                      </span>
+                    </button>
                   </li>
                   <li class="nav-item">
-                    <button class="nav-link rounded-pill py-1 px-3 fw-bold" :class="{ 'active': periodFilter === 'EXPIRED' }" @click="periodFilter = 'EXPIRED'">Đã kết thúc</button>
+                    <button class="nav-link rounded-pill py-1 px-3 fw-bold d-inline-flex align-items-center gap-2" :class="{ 'active': periodFilter === 'EXPIRED' }" type="button" @click="periodFilter = 'EXPIRED'">
+                      <span>Đã kết thúc</span>
+                      <span class="badge rounded-pill" :class="periodFilter === 'EXPIRED' ? 'bg-white text-primary' : 'bg-secondary-subtle text-secondary-emphasis'">
+                        {{ periodCounts.expired }}
+                      </span>
+                    </button>
                   </li>
                 </ul>
                 <!-- THANH TÌM KIẾM -->
@@ -280,6 +320,7 @@
 import { ref, computed, onMounted } from 'vue'
 import api from '../../../utils/axios'
 
+const activeMainTab = ref('events')
 const priceRates = ref([])
 const appliedPeriods = ref([])
 const roomTypes = ref([])
@@ -290,14 +331,52 @@ const notification = ref({ type: '', message: '' })
 // Form 1: Tạo sự kiện (Price Rate)
 const isEditModePR = ref(false)
 const prForm = ref({ priceRateId: '', eventName: '', type: 'DISCOUNT', amount: 0 })
+const prSearchQuery = ref('')
+const prTypeFilter = ref('ALL')
+
+const filteredPriceRates = computed(() => {
+  let list = [...priceRates.value]
+  if (prTypeFilter.value === 'DISCOUNT') {
+    list = list.filter(pr => (pr.surchargeAmount || 0) < 0)
+  } else if (prTypeFilter.value === 'SURCHARGE') {
+    list = list.filter(pr => (pr.surchargeAmount || 0) > 0)
+  }
+  const q = prSearchQuery.value.trim().toLowerCase()
+  if (q) {
+    list = list.filter(pr => (pr.eventName || '').toLowerCase().includes(q))
+  }
+  return list
+})
 
 // Form 2: Tạo kỳ áp dụng
 const isEditModeAP = ref(false)
 const apForm = ref({ appliedPeriodId: '', priceRateId: '', roomTypeId: '', startDate: '', endDate: '' })
 
-// Tính năng Filter cho Kỳ áp dụng
+// Tính năng Filter & Đếm số lượng theo từng trạng thái cho Kỳ áp dụng
 const periodFilter = ref('ACTIVE') // ACTIVE, UPCOMING, EXPIRED
 const periodSearchQuery = ref('')
+
+const periodCounts = computed(() => {
+  const now = new Date().getTime()
+  const q = periodSearchQuery.value.toLowerCase().trim()
+  let active = 0
+  let upcoming = 0
+  let expired = 0
+
+  appliedPeriods.value.forEach(ap => {
+    const eventName = ap.priceRate?.eventName || ''
+    const roomName = ap.roomType?.name || ''
+    if (q && !eventName.toLowerCase().includes(q) && !roomName.toLowerCase().includes(q)) return
+
+    const start = new Date(ap.startDate).getTime()
+    const end = new Date(ap.endDate).getTime()
+    if (start <= now && end >= now) active++
+    else if (start > now) upcoming++
+    else if (end < now) expired++
+  })
+
+  return { active, upcoming, expired }
+})
 
 const filteredAppliedPeriods = computed(() => {
   const now = new Date().getTime()
@@ -518,9 +597,9 @@ onMounted(() => fetchData())
   transition: all 0.2s ease-in-out;
 }
 .nav-pills .nav-link.active {
-  color: #fff;
-  background-color: #0d6efd;
-  box-shadow: 0 4px 6px rgba(13, 110, 253, 0.2);
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
 }
 .nav-pills .nav-link:hover:not(.active) {
   background-color: var(--bs-secondary-bg);
@@ -534,9 +613,9 @@ onMounted(() => fetchData())
   margin-right: 5px;
 }
 .custom-nav-pills .nav-link.active {
-  color: #fff;
-  background-color: #0d6efd;
-  border-color: #0d6efd;
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
 }
 .custom-nav-pills .nav-link:hover:not(.active) {
   background-color: var(--bs-secondary-bg);

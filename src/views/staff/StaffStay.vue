@@ -47,7 +47,7 @@
             / {{ activeTab === 'stay' ? allActiveRentals.length : checkedOutRentals.length }} đơn
           </span>
 
-          <select v-if="activeTab === 'stay'" v-model="stayFilterType" class="form-select form-select-sm shadow-sm bg-body text-body-emphasis border-secondary-subtle" style="width: 145px;">
+          <select v-if="activeTab === 'stay'" v-model="stayFilterType" class="form-select form-select-sm shadow-sm bg-body text-body-emphasis border-secondary-subtle w-auto" style="min-width: 175px;">
             <option value="ALL">Mọi hình thức</option>
             <option value="HOURLY">Thuê theo giờ</option>
             <option value="DAILY">Thuê qua đêm</option>
@@ -70,8 +70,8 @@
       <div v-if="isLoading" class="text-center py-4"><div class="spinner-border text-primary"></div></div>
 
       <div v-else class="tab-content border border-secondary-subtle rounded bg-body">
-        <!-- TAB 1: KHÁCH ĐANG Ở -->
-        <div v-if="activeTab === 'stay'" class="table-responsive" style="overflow: visible;">
+        <!-- TAB 1: KHÁCH ĐANG Ở (Hỗ trợ vuốt ngang trên iPad/Tablet) -->
+        <div v-if="activeTab === 'stay'" class="table-responsive" style="overflow-x: auto;">
           <table class="table align-middle mb-0">
             <thead class="text-body-secondary border-bottom border-secondary-subtle" style="font-size: 0.75rem;">
               <tr>
@@ -231,15 +231,18 @@
                   </template>
                 </td>
 
-                <!-- Cột 6: Nút 3 gạch không viền -->
-                <td class="text-end pe-4 py-3">
+                <!-- Cột 6: Nút thao tác vùng chạm chuẩn iPad -->
+                <td class="text-end pe-3 py-3">
                   <div class="dropdown">
-                    <button class="btn btn-link text-body-secondary p-0 shadow-none fs-5"
+                    <button class="btn btn-sm btn-light bg-body-tertiary border border-secondary-subtle text-body-emphasis d-inline-flex align-items-center justify-content-center rounded-circle"
+                            style="width: 38px; height: 38px;"
                             type="button"
                             data-bs-toggle="dropdown"
+                            data-bs-popper-config='{"strategy":"fixed"}'
                             aria-expanded="false"
+                            aria-label="Mở menu thao tác lưu trú"
                             title="Thao tác">
-                      <i class="fas fa-list"></i>
+                      <i class="fas fa-list" aria-hidden="true"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm border-secondary-subtle rounded-3 py-2" style="min-width: 220px;">
                       <!-- Tất toán / Check-out -->

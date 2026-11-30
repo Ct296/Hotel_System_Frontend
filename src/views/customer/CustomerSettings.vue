@@ -69,14 +69,14 @@
             <form v-else @submit.prevent="submitProfileUpdate">
               <div class="row g-4">
                 
-                <div class="col-12 d-flex align-items-center gap-4 mb-2 border-bottom border-secondary-subtle pb-4">
+                <div class="col-12 d-flex flex-wrap align-items-center gap-3 gap-sm-4 mb-2 border-bottom border-secondary-subtle pb-4">
                   <img :src="avatarPreview || getImageUrl(currentUser.avatar)" 
                        class="rounded-circle border border-2 shadow-sm object-fit-cover bg-white" 
                        style="width: 90px; height: 90px;" 
-                       @error="handleImageError" alt="Avatar">
-                  <div class="flex-grow-1">
+                       @error="handleImageError" alt="Ảnh đại diện">
+                  <div class="flex-grow-1" style="min-width: 220px;">
                     <label class="fw-semibold mb-2 text-body-emphasis">Ảnh đại diện mới (Không bắt buộc)</label>
-                    <input type="file" @change="handleAvatarUpload" class="form-control bg-body w-75" accept="image/*">
+                    <input type="file" @change="handleAvatarUpload" class="form-control bg-body w-100" style="max-width: 360px;" accept="image/*">
                     <small class="text-body-secondary mt-1 d-block">Định dạng JPG, PNG. Tối đa 2MB.</small>
                   </div>
                 </div>
@@ -171,6 +171,7 @@
               </div>
               <div class="form-check form-switch mb-0" style="transform: scale(1.3); margin-right: 10px;">
                 <input class="form-check-input cursor-pointer shadow-sm" type="checkbox" role="switch"
+                       aria-label="Bật hoặc tắt chế độ tối"
                        :checked="themeStore.isDarkMode" @change="themeStore.toggleTheme()">
               </div>
             </div>
@@ -415,26 +416,28 @@ onMounted(() => {
   }
 }
 
+.card.bg-body-tertiary {
+  background-color: var(--color-surface) !important;
+  border: 1px solid var(--color-border) !important;
+}
+
 .nav-pills .nav-link {
-  color: var(--bs-body-color);
-  border-radius: 8px;
-  transition: all 0.2s ease;
+  color: var(--color-text);
+  border-radius: var(--radius-sm);
+  min-height: 46px;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+              color var(--duration-fast) var(--ease-standard);
 }
 .nav-pills .nav-link:hover:not(.active) {
-  background-color: var(--bs-secondary-bg);
+  background-color: var(--color-surface-muted);
 }
 .nav-pills .nav-link.active {
-  background-color: #0d6efd;
-  color: white;
-  box-shadow: 0 4px 6px rgba(13, 110, 253, 0.2);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: var(--shadow-xs);
 }
 .cursor-pointer {
   cursor: pointer;
-}
-
-/* Fix CSS Hover trong Dark Mode */
-[data-bs-theme="dark"] .nav-pills .nav-link:hover:not(.active) {
-  background-color: rgba(255,255,255,0.05);
 }
 .object-fit-cover {
   object-fit: cover;

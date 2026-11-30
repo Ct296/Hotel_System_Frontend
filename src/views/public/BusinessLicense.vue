@@ -1,20 +1,22 @@
 <template>
-  <div class="bg-body-tertiary min-vh-100 pb-5">
-    
-    <!-- BANNER CHÍNH -->
-    <div class="position-relative hero-section d-flex align-items-center justify-content-center text-center text-white shadow-sm">
-      <div class="hero-overlay"></div>
-      <div class="container py-4 position-relative z-2">
-        <h1 class="fw-bold text-uppercase mb-3 font-serif display-4 text-shadow-sm">Giấy Phép Kinh Doanh & Pháp Lý</h1>
-        <p class="lead mb-0 opacity-75 text-shadow-sm">Thông tin đăng ký doanh nghiệp và chứng nhận đủ điều kiện kinh doanh lưu trú du lịch của ITHotel.</p>
+  <div class="public-page min-vh-100 pb-5">
+    <!-- BANNER ĐẦU TRANG -->
+    <section class="position-relative hero-section d-flex align-items-center justify-content-center text-center text-white">
+      <div class="hero-overlay" aria-hidden="true"></div>
+      <div class="container position-relative z-2 px-3">
+        <span class="hero-eyebrow d-inline-flex align-items-center text-uppercase tracking-wider mb-2 px-3 py-1 rounded-pill">
+          Minh bạch pháp lý
+        </span>
+        <h1 class="hero-title fw-bold mb-2 font-serif">Giấy Phép Kinh Doanh</h1>
+        <p class="hero-subtitle mb-0 mx-auto">Thông tin đăng ký doanh nghiệp và chứng nhận đủ điều kiện kinh doanh lưu trú du lịch</p>
       </div>
-    </div>
+    </section>
 
-    <div class="container my-5">
+    <div class="container px-3 my-4 my-md-5">
       <div class="row g-4 justify-content-center">
         <!-- Cột thông tin pháp nhân doanh nghiệp -->
-        <div class="col-lg-8">
-          <div class="card border-0 shadow-sm rounded-4 bg-body p-4 p-md-5 mb-4">
+        <div class="col-12 col-lg-8">
+          <div class="surface-card p-3 p-sm-4 p-md-5 mb-4">
             <div class="d-flex align-items-center justify-content-between border-bottom border-secondary-subtle pb-3 mb-4 flex-wrap gap-2">
               <div>
                 <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 mb-2">
@@ -123,10 +125,10 @@
         </div>
 
         <!-- Cột phải: Con dấu mô phỏng bản cứng Giấy phép & Liên hệ pháp chế -->
-        <div class="col-lg-4">
-          <div class="card border-0 shadow-sm rounded-4 bg-body p-4 mb-4 text-center">
-            <div class="border border-2 border-warning rounded-4 p-4 bg-warning bg-opacity-10">
-              <i class="fas fa-award text-warning mb-3" style="font-size: 3.5rem;"></i>
+        <div class="col-12 col-lg-4">
+          <div class="surface-card p-4 mb-4 text-center">
+            <div class="cert-box rounded-4 p-4">
+              <i class="fas fa-award text-warning mb-3" style="font-size: 3.25rem;" aria-hidden="true"></i>
               <h6 class="fw-bold text-uppercase font-serif text-body-emphasis mb-1">CHỨNG NHẬN ĐĂNG KÝ</h6>
               <p class="small text-body-secondary mb-3">Bản điện tử công khai trên cổng thông tin chính thức của ITHotel</p>
               <div class="bg-body p-3 rounded-3 border small text-start mb-3">
@@ -135,8 +137,8 @@
                 <div class="mb-1"><strong>Tình trạng:</strong> <span class="text-success fw-bold">Đang hoạt động</span></div>
                 <div><strong>Cổng thanh toán:</strong> Tích hợp VNPay</div>
               </div>
-              <router-link to="/policy" class="btn btn-sm btn-outline-dark rounded-pill fw-bold w-100">
-                <i class="fas fa-scale-balanced me-1"></i> Xem toàn bộ Điều khoản pháp lý
+              <router-link to="/policy" class="btn btn-sm btn-outline-primary rounded-pill fw-bold w-100 py-2">
+                <i class="fas fa-scale-balanced me-1" aria-hidden="true"></i>Xem toàn bộ Điều khoản pháp lý
               </router-link>
             </div>
           </div>
@@ -150,25 +152,43 @@
 </script>
 
 <style scoped>
+.public-page {
+  background-color: var(--color-bg);
+}
 .hero-section {
-  min-height: auto;
-  padding: 120px 0;
+  padding: 2.75rem 0 3.5rem;
   background: url('https://images.unsplash.com/photo-1542314831-c6a4d1409e1c?auto=format&fit=crop&w=1920&q=80') center center / cover no-repeat;
+}
+@media (min-width: 768px) {
+  .hero-section {
+    padding: 4.5rem 0 5.25rem;
+  }
 }
 .hero-overlay {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.75));
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.5) 0%, rgba(15, 23, 42, 0.82) 100%);
   z-index: 1;
 }
-.text-shadow-sm {
-  text-shadow: 0 4px 12px rgba(0,0,0,0.5);
+.hero-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  background-color: rgba(254, 243, 199, 0.16);
+  color: #fde68a;
+  border: 1px solid rgba(253, 230, 138, 0.45);
 }
-.font-serif {
-  font-family: 'Playfair Display', serif !important;
+.hero-title {
+  font-size: clamp(1.65rem, 4.8vw, 2.65rem);
+  text-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+.hero-subtitle {
+  max-width: 580px;
+  font-size: clamp(0.9rem, 2vw, 1.05rem);
+  color: rgba(248, 250, 252, 0.88);
+}
+.cert-box {
+  background-color: var(--color-accent-subtle);
+  border: 2px solid var(--color-accent-border);
 }
 .w-35 {
   width: 35%;
