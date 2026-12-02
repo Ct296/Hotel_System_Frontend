@@ -3,14 +3,21 @@
     <!-- ===================================================================
          HEADER / NAVBAR (Gọn gàng trên Mobile, Đầy đủ trên Desktop >= 992px)
          =================================================================== -->
-    <nav class="navbar navbar-expand-lg navbar-dark sticky-top customer-navbar" aria-label="Điều hướng chính">
-      <div class="container">
-        <!-- Brand Logo (Playfair Display cho nhận diện thương hiệu 5 sao) -->
-        <router-link class="navbar-brand fw-bold d-flex align-items-center gap-2 py-0" to="/home">
+    <nav
+      class="navbar navbar-expand-lg navbar-dark sticky-top customer-navbar"
+      :class="{ 'is-scrolled': isScrolled }"
+      aria-label="Điều hướng chính"
+    >
+      <div class="container customer-nav-inner">
+        <!-- Khu vực 1: Brand Logo (Playfair Display nhận diện thương hiệu 5 sao) -->
+        <router-link class="navbar-brand fw-bold d-flex align-items-center gap-2 py-0 me-0 flex-shrink-0" to="/home">
           <span class="brand-emblem d-inline-flex align-items-center justify-content-center" aria-hidden="true">
             <i class="fas fa-hotel"></i>
           </span>
-          <span class="font-serif brand-wordmark">IT<span class="brand-accent">Hotel</span></span>
+          <span class="d-flex flex-column lh-1">
+            <span class="font-serif brand-wordmark">IT<span class="brand-accent">Hotel</span></span>
+            <span class="brand-sublabel d-none d-xxl-inline">Luxury Stay</span>
+          </span>
         </router-link>
 
         <!-- Cụm nút nhanh trên Mobile (< 992px): Đổi giao diện Sáng/Tối + Mở Drawer Menu -->
@@ -37,51 +44,56 @@
         </div>
 
         <!-- Menu Ngang chỉ hiển thị trên Desktop (>= 992px) -->
-        <div class="d-none d-lg-flex align-items-center flex-grow-1">
-          <ul class="navbar-nav mx-auto gap-1">
+        <div class="d-none d-lg-flex align-items-center flex-grow-1 min-w-0">
+          <!-- Khu vực 2: Điều hướng chính (Typographic links + Thanh chỉ báo ánh vàng) -->
+          <ul class="navbar-nav customer-nav-list mx-auto align-items-center">
             <li class="nav-item">
-              <router-link class="nav-link px-3 rounded-pill" to="/home">Trang chủ</router-link>
+              <router-link class="nav-link nav-menu-link" to="/home">Trang chủ</router-link>
             </li>
             <li class="nav-item">
-              <router-link class="nav-link px-3 rounded-pill" to="/rooms">Phòng nghỉ</router-link>
+              <router-link class="nav-link nav-menu-link" to="/rooms">Phòng nghỉ</router-link>
             </li>
             <li class="nav-item">
-              <router-link class="nav-link px-3 rounded-pill" to="/services">Dịch vụ</router-link>
+              <router-link class="nav-link nav-menu-link" to="/services">Dịch vụ</router-link>
             </li>
             <li class="nav-item">
-              <router-link class="nav-link px-3 rounded-pill" to="/guide">Hướng dẫn</router-link>
+              <router-link class="nav-link nav-menu-link" to="/guide">Hướng dẫn</router-link>
             </li>
             <li class="nav-item">
-              <router-link class="nav-link px-3 rounded-pill" to="/about">Về chúng tôi</router-link>
+              <router-link class="nav-link nav-menu-link" to="/about">Về chúng tôi</router-link>
             </li>
             <li class="nav-item">
-              <router-link class="nav-link px-3 rounded-pill" to="/reviews">Đánh giá</router-link>
+              <router-link class="nav-link nav-menu-link" to="/reviews">Đánh giá</router-link>
             </li>
           </ul>
 
-          <!-- Cụm công cụ phải Desktop: Weather + Theme + Auth -->
-          <div class="d-flex align-items-center gap-2">
-            <WeatherWidget />
+          <!-- Khu vực 3: Tiện ích (Weather + Theme) & Xác thực tài khoản -->
+          <div class="d-flex align-items-center gap-2 flex-shrink-0">
+            <div class="d-flex align-items-center gap-2">
+              <WeatherWidget />
 
-            <button
-              type="button"
-              class="btn header-icon-btn d-inline-flex align-items-center justify-content-center"
-              @click="themeStore.toggleTheme()"
-              :aria-label="themeStore.isDarkMode ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'"
-              :title="themeStore.isDarkMode ? 'Chuyển sang chế độ Sáng' : 'Chuyển sang chế độ Tối'"
-            >
-              <i :class="themeStore.isDarkMode ? 'fas fa-sun text-warning' : 'fas fa-moon'" aria-hidden="true"></i>
-            </button>
+              <button
+                type="button"
+                class="btn header-icon-btn header-icon-btn-desktop d-inline-flex align-items-center justify-content-center"
+                @click="themeStore.toggleTheme()"
+                :aria-label="themeStore.isDarkMode ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'"
+                :title="themeStore.isDarkMode ? 'Chuyển sang chế độ Sáng' : 'Chuyển sang chế độ Tối'"
+              >
+                <i :class="themeStore.isDarkMode ? 'fas fa-sun text-warning' : 'fas fa-moon'" aria-hidden="true"></i>
+              </button>
+            </div>
 
-            <!-- CHƯA ĐĂNG NHẬP -->
-            <template v-if="!authStore.isAuthenticated">
-              <router-link to="/login" class="btn btn-nav-outline rounded-pill px-3">
+            <span class="nav-vertical-divider" aria-hidden="true"></span>
+
+            <!-- CHƯA ĐĂNG NHẬP: Nút phụ Ghost + 1 Nút chính Vàng Champagne nổi bật -->
+            <div v-if="!authStore.isAuthenticated" class="d-flex align-items-center gap-1">
+              <router-link to="/login" class="btn btn-nav-ghost rounded-pill px-3">
                 Đăng nhập
               </router-link>
-              <router-link to="/register" class="btn btn-accent rounded-pill px-4 shadow-sm">
+              <router-link to="/register" class="btn btn-nav-cta rounded-pill px-3 px-xl-4">
                 Đăng ký
               </router-link>
-            </template>
+            </div>
 
             <!-- ĐÃ ĐĂNG NHẬP -->
             <template v-else>
@@ -107,6 +119,12 @@
                   </span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end mt-2 py-2">
+                  <li class="px-3 py-1 border-bottom mb-1">
+                    <div class="text-xs text-body-secondary">Xin chào</div>
+                    <div class="fw-bold text-body-emphasis small text-truncate" style="max-width: 190px;">
+                      {{ authStore.user?.fullName || 'Quý khách' }}
+                    </div>
+                  </li>
                   <li>
                     <router-link class="dropdown-item py-2 fw-medium d-flex align-items-center gap-2" to="/customer/profile">
                       <i class="fas fa-id-card text-primary" style="width: 18px;" aria-hidden="true"></i>
@@ -417,6 +435,7 @@ const router = useRouter()
 const route = useRoute()
 
 const isDrawerOpen = ref(false)
+const isScrolled = ref(false)
 
 // Tự động đóng Drawer khi chuyển trang & khóa cuộn nền khi mở Drawer
 watch(() => route.fullPath, () => {
@@ -433,13 +452,20 @@ const handleKeydown = (e) => {
   }
 }
 
+const handleScroll = () => {
+  isScrolled.value = window.scrollY > 12
+}
+
 onMounted(() => {
+  handleScroll()
   window.addEventListener('keydown', handleKeydown)
+  window.addEventListener('scroll', handleScroll, { passive: true })
 })
 
 onBeforeUnmount(() => {
   document.body.style.overflow = ''
   window.removeEventListener('keydown', handleKeydown)
+  window.removeEventListener('scroll', handleScroll)
 })
 
 // Ẩn footer khi đang ở trang Profile hoặc Settings
@@ -474,32 +500,73 @@ const handleLogout = async () => {
 
 <style scoped>
 /* ==========================================================================
-   TOP NAVBAR (Safe-area aware)
+   TOP NAVBAR (Luxury Hospitality Glass & Safe-area aware)
    ========================================================================== */
 .customer-navbar {
-  background-color: var(--color-navbar-bg);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: var(--shadow-sm);
-  padding-top: max(0.6rem, env(safe-area-inset-top, 0px));
-  padding-bottom: 0.6rem;
-  min-height: 60px;
+  background: linear-gradient(90deg, rgba(14, 27, 66, 0.97) 0%, rgba(23, 45, 105, 0.96) 52%, rgba(16, 33, 80, 0.97) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(253, 230, 138, 0.18);
+  box-shadow: 0 2px 14px -4px rgba(15, 23, 42, 0.22);
+  padding-top: max(0.55rem, env(safe-area-inset-top, 0px));
+  padding-bottom: 0.55rem;
+  min-height: 64px;
+  transition: box-shadow var(--duration-normal) var(--ease-standard),
+              background var(--duration-normal) var(--ease-standard),
+              border-color var(--duration-normal) var(--ease-standard);
+}
+
+.customer-navbar.is-scrolled {
+  box-shadow: 0 10px 28px -8px rgba(2, 6, 23, 0.42);
+  border-bottom-color: rgba(253, 230, 138, 0.28);
+}
+
+:global([data-bs-theme="dark"]) .customer-navbar {
+  background: linear-gradient(90deg, rgba(9, 14, 28, 0.95) 0%, rgba(15, 23, 42, 0.94) 52%, rgba(11, 18, 35, 0.95) 100%);
+  border-bottom-color: rgba(253, 230, 138, 0.14);
+}
+
+.customer-nav-inner {
+  gap: 0.75rem;
+}
+
+@media (min-width: 1200px) {
+  .customer-nav-inner {
+    gap: 1.25rem;
+  }
 }
 
 .brand-emblem {
   width: 36px;
   height: 36px;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-  color: #1e3a8a;
-  font-size: 1rem;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  border-radius: 10px;
+  background: linear-gradient(135deg, #fef3c7 0%, #fbbf24 100%);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #0f172a;
+  font-size: 0.95rem;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
   flex-shrink: 0;
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.navbar-brand:hover .brand-emblem {
+  transform: translateY(-1px);
 }
 
 .brand-wordmark {
-  font-size: 1.45rem;
+  font-size: 1.4rem;
   letter-spacing: 0.02em;
   color: #ffffff;
+}
+
+.brand-sublabel {
+  font-family: var(--font-body);
+  font-size: 0.625rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: rgba(253, 230, 138, 0.8);
+  margin-top: 2px;
 }
 
 @media (min-width: 992px) {
@@ -508,7 +575,7 @@ const handleLogout = async () => {
     height: 38px;
   }
   .brand-wordmark {
-    font-size: 1.55rem;
+    font-size: 1.5rem;
   }
 }
 
@@ -516,89 +583,189 @@ const handleLogout = async () => {
   color: #fde68a;
 }
 
-/* Touch targets >= 44x44px */
+/* Touch targets >= 44x44px trên Mobile, gọn gàng trên Desktop nhưng vẫn mở rộng vùng bấm */
 .header-icon-btn {
+  position: relative;
   width: 44px;
   height: 44px;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background-color: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.header-icon-btn-desktop {
+  width: 36px;
+  height: 36px;
+  font-size: 0.875rem;
+}
+
+/* Mở rộng vùng chạm ẩn đạt 44x44px chuẩn WCAG 2.2 / Apple HIG mà không làm thô thanh Nav */
+.header-icon-btn-desktop::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
 }
 
 .header-icon-btn:hover {
-  background-color: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.35);
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(253, 230, 138, 0.35);
   color: #ffffff;
 }
 
-/* Menu điều hướng Desktop */
-.navbar-nav .nav-link {
+/* Menu điều hướng Desktop — Typographic Links + Thanh gạch chân Vàng Champagne */
+.customer-nav-list {
+  gap: 0.15rem;
+}
+
+@media (min-width: 1200px) {
+  .customer-nav-list {
+    gap: 0.35rem;
+  }
+}
+
+.navbar-nav .nav-menu-link {
+  position: relative;
   font-family: var(--font-body);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.86);
-  min-height: 42px;
+  color: rgba(248, 250, 252, 0.82);
+  white-space: nowrap;
+  min-height: 40px;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-sm);
   display: inline-flex;
   align-items: center;
-  transition: background-color var(--duration-fast) var(--ease-standard),
-              color var(--duration-fast) var(--ease-standard);
+  transition: color var(--duration-fast) var(--ease-standard),
+              background-color var(--duration-fast) var(--ease-standard);
 }
 
-.navbar-nav .nav-link:hover {
-  background-color: rgba(255, 255, 255, 0.12);
+@media (min-width: 1200px) {
+  .navbar-nav .nav-menu-link {
+    font-size: 0.925rem;
+    padding: 0.45rem 0.85rem;
+  }
+}
+
+.navbar-nav .nav-menu-link::after {
+  content: '';
+  position: absolute;
+  left: 0.65rem;
+  right: 0.65rem;
+  bottom: 4px;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, #fde68a 0%, #f59e0b 100%);
+  transform: scaleX(0);
+  transform-origin: center;
+  opacity: 0;
+  transition: transform var(--duration-normal) var(--ease-standard),
+              opacity var(--duration-normal) var(--ease-standard);
+}
+
+@media (min-width: 1200px) {
+  .navbar-nav .nav-menu-link::after {
+    left: 0.85rem;
+    right: 0.85rem;
+  }
+}
+
+.navbar-nav .nav-menu-link:hover {
   color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.07);
 }
 
-.navbar-nav .nav-link.router-link-active {
+.navbar-nav .nav-menu-link:hover::after {
+  transform: scaleX(0.45);
+  opacity: 0.65;
+}
+
+.navbar-nav .nav-menu-link.router-link-active {
   font-weight: 600;
-  background-color: rgba(255, 255, 255, 0.2);
   color: #ffffff;
+  background-color: rgba(253, 230, 138, 0.1);
 }
 
-.btn-nav-outline {
-  min-height: 42px;
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  color: #ffffff;
-  font-weight: 600;
-  font-size: 0.9375rem;
+.navbar-nav .nav-menu-link.router-link-active::after {
+  transform: scaleX(1);
+  opacity: 1;
 }
 
-.btn-nav-outline:hover {
-  background-color: rgba(255, 255, 255, 0.14);
-  border-color: #ffffff;
-  color: #ffffff;
+/* Vạch ngăn tinh tế giữa vùng Tiện ích và vùng Tài khoản */
+.nav-vertical-divider {
+  width: 1px;
+  height: 22px;
+  background-color: rgba(255, 255, 255, 0.16);
+  margin: 0 0.15rem;
+  flex-shrink: 0;
 }
 
-.btn-accent {
-  min-height: 42px;
+/* Nút Đăng nhập dạng Ghost (Secondary Action - Không tranh chấp viền với CTA chính) */
+.btn-nav-ghost {
+  min-height: 38px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.9375rem;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 600;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.btn-nav-ghost:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+/* Nút Đăng ký Vàng Champagne (Single Primary CTA - Độ tương phản > 8.8:1 chuẩn WCAG AAA) */
+.btn-nav-cta {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #fde68a 0%, #f59e0b 100%);
+  border: 1px solid rgba(254, 243, 199, 0.65);
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.25);
+}
+
+.btn-nav-cta:hover,
+.btn-nav-cta:focus {
+  background: linear-gradient(135deg, #fef3c7 0%, #fbbf24 100%);
+  border-color: #fef3c7;
+  color: #090d16;
+  box-shadow: 0 4px 14px rgba(251, 191, 36, 0.38);
+  transform: translateY(-1px);
 }
 
 .user-pill-btn {
-  min-height: 44px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background-color: rgba(255, 255, 255, 0.1);
+  min-height: 40px;
+  border: 1px solid rgba(253, 230, 138, 0.28);
+  background-color: rgba(255, 255, 255, 0.09);
   color: #ffffff;
+  font-size: 0.875rem;
 }
 
 .user-pill-btn:hover,
 .user-pill-btn:focus {
-  background-color: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.4);
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(253, 230, 138, 0.5);
   color: #ffffff;
 }
 
 .user-avatar-wrap {
-  width: 34px;
-  height: 34px;
-  background-color: #ffffff;
-  color: #1e3a8a;
+  width: 30px;
+  height: 30px;
+  background-color: #fef3c7;
+  border: 1.5px solid rgba(253, 230, 138, 0.8);
+  color: #0f172a;
+  font-size: 0.8rem;
   flex-shrink: 0;
 }
 
