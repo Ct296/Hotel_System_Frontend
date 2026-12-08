@@ -414,7 +414,7 @@
                       </div>
                       <div class="mt-1 d-flex justify-content-between align-items-center">
                         <span>
-                          <i class="fas fa-clock me-1" aria-hidden="true"></i>{{ r.rentalDetails[0]?.lengthOfStay || 0 }} giờ ({{ r.rentalDetails[0]?.rentalType === 'DAILY' ? 'Qua đêm' : 'Theo giờ' }})
+                          <i class="fas fa-clock me-1" aria-hidden="true"></i>{{ formatStayDurationDetail(r.rentalDetails[0]) }} ({{ r.rentalDetails[0]?.rentalType === 'DAILY' ? 'Qua đêm' : 'Theo giờ' }})
                         </span>
                         <span class="fw-bold text-danger fs-6">{{ formatPrice(getTotalPaidForRental(r.id)) }}</span>
                       </div>
@@ -474,7 +474,7 @@
                               <i class="fas fa-sign-in-alt text-success me-1" aria-hidden="true"></i>{{ formatDateTime(r.rentalDetails[0]?.checkinDate) }}
                             </div>
                             <span class="badge bg-body-secondary text-body-emphasis border">
-                              <i class="fas fa-clock me-1" aria-hidden="true"></i>{{ r.rentalDetails[0]?.lengthOfStay || 0 }} giờ ({{ r.rentalDetails[0]?.rentalType === 'DAILY' ? 'Qua đêm' : 'Theo giờ' }})
+                              <i class="fas fa-clock me-1" aria-hidden="true"></i>{{ formatStayDurationDetail(r.rentalDetails[0]) }} ({{ r.rentalDetails[0]?.rentalType === 'DAILY' ? 'Qua đêm' : 'Theo giờ' }})
                             </span>
                           </div>
                         </td>
@@ -555,7 +555,7 @@
                     </div>
                     <div class="col-sm-6">
                       <i class="fas fa-clock text-primary me-1" aria-hidden="true"></i>
-                      <strong>Thời lượng:</strong> {{ detail.lengthOfStay }} giờ
+                      <strong>Thời lượng:</strong> {{ formatStayDurationDetail(detail) }}
                     </div>
                   </div>
 
@@ -654,7 +654,7 @@
                     <td>
                       <div v-if="b.type === 'DEPOSIT'" class="text-body-secondary">Khoản đặt cọc giữ phòng</div>
                       <div v-else>
-                        <div v-if="b.actualRoomAmount != null">Tiền phòng: <strong>{{ formatPrice(b.actualRoomAmount) }}</strong> ({{ b.actualStayHours || 1 }}h)</div>
+                        <div v-if="b.actualRoomAmount != null">Tiền phòng: <strong>{{ formatPrice(b.actualRoomAmount) }}</strong> ({{ formatHoursToDayHour(b.actualStayHours || 1, { compact: true }) }})</div>
                         <div v-if="b.earlyCheckinSurcharge > 0" class="text-warning">
                           + Nhận sớm: {{ formatPrice(b.earlyCheckinSurcharge) }}
                         </div>
@@ -723,6 +723,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../../stores/authStore'
 import api from '../../utils/axios'
+import { formatStayDurationDetail, formatHoursToDayHour } from '../../utils/formatters'
 
 const router = useRouter()
 const route = useRoute()

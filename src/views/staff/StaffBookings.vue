@@ -314,7 +314,7 @@
                   </div>
                   <div class="col-md-4">
                     <span class="text-body-secondary d-block">Thời lượng đăng ký</span>
-                    <strong class="text-body-emphasis">{{ d.lengthOfStay || 1 }} giờ</strong>
+                    <strong class="text-body-emphasis">{{ formatStayDurationDetail(d) }}</strong>
                   </div>
                   <div class="col-md-4">
                     <span class="text-body-secondary d-block">Số khách đăng ký</span>
@@ -562,7 +562,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '../../utils/axios'
-import { formatPrice, formatDateTime } from '../../utils/formatters'
+import { formatPrice, formatDateTime, formatStayDurationDetail } from '../../utils/formatters'
 
 const router = useRouter()
 const pendingBookings = ref([])

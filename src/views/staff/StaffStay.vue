@@ -121,75 +121,35 @@
                     </template>
                   </div>
                   <div>
-                    <span class="badge rounded-pill fw-semibold d-inline-flex align-items-center gap-1"
-                          :class="getStayStatusBadge(r).badgeClass"
-                          style="font-size: 0.72rem;">
-                      <i :class="getStayStatusBadge(r).icon"></i>
+                    <span class="badge rounded-pill fw-semibold d-inline-flex align-items-center gap-1 text-nowrap stay-status-pill"
+                          :class="getStayStatusBadge(r).badgeClass">
+                      <i :class="getStayStatusBadge(r).icon" aria-hidden="true"></i>
                       {{ getStayStatusBadge(r).text }}
                     </span>
                   </div>
                 </td>
 
-                <!-- Cột 3: Thời gian + Popover live -->
-                <td class="py-3 position-relative">
-                  <div class="small fw-semibold text-success">
-                    Vào: {{ formatTime(getActiveDetail(r)?.checkinDate) }}
+                <!-- Cột 3: Thời gian + Nút mở Popover (Teleport ra body để không bị kẹt trong cuộn bảng) -->
+                <td class="py-3">
+                  <div class="small fw-semibold text-success text-nowrap stay-tabular">
+                    Vào: {{ formatCheckinCompact(r) }}
                     <span class="text-body-secondary fw-normal ms-1">(ĐK: {{ getPlannedDurationLabel(r) }})</span>
                   </div>
                   <div class="small text-body-secondary mt-1 d-flex align-items-center gap-1">
-                    <span>Đã ở: <strong class="text-body-emphasis">{{ getLiveStayMetrics(r).roundedBillableLabel }}</strong></span>
-                    <div class="position-relative d-inline-block"
-                         @mouseenter="handleHoverStayInfo($event, r.id)"
-                         @mouseleave="hoveredStayInfoId = null">
-                      <button type="button"
-                              class="btn btn-link p-0 text-primary border-0 d-inline-flex align-items-center"
-                              style="text-decoration: none;"
-                              @click.stop="handleTogglePinnedStayInfo($event, r.id)"
-                              title="Xem chi tiết thời gian lưu trú & làm tròn">
-                        <i class="fas fa-info-circle"></i>
-                      </button>
-
-                      <div v-if="hoveredStayInfoId === r.id || pinnedStayInfoId === r.id"
-                           class="stay-time-popover shadow-lg border border-secondary-subtle rounded-3 bg-body text-body-emphasis text-start p-3"
-                           :class="popoverDirectionClass"
-                           @click.stop>
-                        <div class="d-flex justify-content-between align-items-center border-bottom border-secondary-subtle pb-2 mb-2">
-                          <span class="fw-bold text-primary small">
-                            <i class="fas fa-stopwatch me-1"></i>Chi tiết thời gian #{{ r.id }}
-                          </span>
-                          <button v-if="pinnedStayInfoId === r.id" type="button" class="btn-close" style="font-size: 0.65rem;" @click="pinnedStayInfoId = null"></button>
-                        </div>
-                        <div class="small mb-1 d-flex justify-content-between">
-                          <span class="text-body-secondary">Hình thức thuê:</span>
-                          <span class="fw-bold">{{ getLiveStayMetrics(r).typeLabel }}</span>
-                        </div>
-                        <div class="small mb-1 d-flex justify-content-between">
-                          <span class="text-body-secondary">Đăng ký trên đơn:</span>
-                          <span class="fw-bold">{{ getPlannedDurationLabel(r) }}</span>
-                        </div>
-                        <div class="small mb-1 d-flex justify-content-between">
-                          <span class="text-body-secondary">Thực tế nhận phòng:</span>
-                          <span class="fw-semibold text-success">{{ getLiveStayMetrics(r).checkinStr }}</span>
-                        </div>
-                        <div class="small mb-2 d-flex justify-content-between">
-                          <span class="text-body-secondary">Dự kiến trả phòng:</span>
-                          <span class="fw-semibold text-body-secondary">{{ getLiveStayMetrics(r).expectedCheckoutStr }}</span>
-                        </div>
-                        <div class="bg-dark text-white rounded-3 p-2 text-center my-2 shadow-sm">
-                          <div class="text-white-50" style="font-size: 0.7rem;">THỜI LƯỢNG ĐÃ LƯU TRÚ THỰC TẾ</div>
-                          <div class="fw-bold text-warning font-monospace" style="font-size: 1rem;">
-                            <i class="far fa-clock me-1"></i>{{ getLiveStayMetrics(r).digitalClock }}
-                          </div>
-                        </div>
-                        <div class="small d-flex justify-content-between align-items-center pt-1 border-top border-secondary-subtle">
-                          <span class="text-body-secondary">Làm tròn tính đơn:</span>
-                          <span class="badge bg-primary">{{ getLiveStayMetrics(r).roundedBillableLabel }}</span>
-                        </div>
-                        <div class="text-body-secondary fst-italic mt-1" style="font-size: 0.73rem;">
-                          {{ getLiveStayMetrics(r).roundingRuleNote }}
-                        </div>
-                      </div>
-                    </div>
+                    <span class="stay-tabular">Đã ở: <strong class="text-body-emphasis">{{ getLiveStayMetrics(r).elapsedStayLabel }}</strong></span>
+                    <button type="button"
+                            data-stay-info-trigger="true"
+                            class="btn btn-link text-primary border-0 d-inline-flex align-items-center justify-content-center stay-info-trigger"
+                            @mouseenter="handleHoverStayInfo($event, r.id)"
+                            @mouseleave="scheduleCloseHoverStayInfo(r.id)"
+                            @focus="handleHoverStayInfo($event, r.id)"
+                            @blur="scheduleCloseHoverStayInfo(r.id)"
+                            @click.stop="handleTogglePinnedStayInfo($event, r.id)"
+                            :aria-expanded="String(activePopoverRental?.id === r.id)"
+                            aria-label="Xem chi tiết thời gian lưu trú và quy tắc tính đơn"
+                            title="Xem chi tiết thời gian lưu trú & quy tắc tính đơn">
+                      <i class="fas fa-info-circle" aria-hidden="true"></i>
+                    </button>
                   </div>
                 </td>
 
@@ -370,15 +330,19 @@
               <div class="col-md-6 border-start-md">
                 <div class="small text-body-secondary text-uppercase fw-bold mb-1">Chi tiết thời gian lưu trú</div>
                 <div class="small">
-                  <strong>Nhận phòng thực tế:</strong> {{ formatDateTime(getActiveDetail(selectedRentalForInvoice)?.checkinDate) }}
+                  <strong>Nhận phòng thực tế:</strong> {{ getLiveStayMetrics(selectedRentalForInvoice).checkinStr }}
                 </div>
                 <div class="small">
                   <strong>Trả phòng thực tế:</strong> {{ formatDateTime(new Date()) }}
                 </div>
-                <div class="small mt-1">
-                  <strong>Thời lượng thực tế:</strong>
-                  <span class="badge bg-dark text-warning font-monospace ms-1">{{ getLiveStayMetrics(selectedRentalForInvoice).digitalClock }}</span>
-                  <span class="ms-2">Tính đơn: <strong class="text-primary">{{ getLiveStayMetrics(selectedRentalForInvoice).roundedBillableLabel }}</strong></span>
+                <div class="small mt-2 d-flex align-items-center flex-wrap gap-2">
+                  <div>
+                    <strong>Thời lượng thực tế:</strong>
+                    <span class="stay-duration-badge rounded-pill px-2 py-1 fw-bold font-monospace ms-1">
+                      <i class="far fa-clock me-1" aria-hidden="true"></i>{{ getLiveStayMetrics(selectedRentalForInvoice).digitalClock }}
+                    </span>
+                  </div>
+                  <span>Tính đơn: <strong class="text-primary">{{ getLiveStayMetrics(selectedRentalForInvoice).roundedBillableDetailLabel }}</strong></span>
                 </div>
               </div>
             </div>
@@ -409,7 +373,7 @@
                   </tr>
                   <tr>
                     <td class="px-3 fw-semibold">Tiền phòng gốc</td>
-                    <td class="text-body-secondary">Tính theo thời gian lưu trú đã làm tròn ({{ getLiveStayMetrics(selectedRentalForInvoice).roundedBillableLabel }})</td>
+                    <td class="text-body-secondary">Tính theo thời gian lưu trú quy đổi ({{ getLiveStayMetrics(selectedRentalForInvoice).roundedBillableDetailLabel }})</td>
                     <td class="text-end px-3 fw-bold text-body-emphasis">{{ formatPrice(invoiceBaseRoomAmount) }}</td>
                   </tr>
                   <tr v-if="(currentInvoiceSummary?.earlyCheckinSurcharge || 0) > 0" class="table-warning">
@@ -895,13 +859,74 @@
         </div>
       </div>
     </div>
+
+    <!-- POPOVER CHI TIẾT THỜI GIAN LƯU TRÚ (TELEPORT RA BODY ĐỂ KHÔNG BỊ TRÀN/CUỘN TRONG .table-responsive) -->
+    <Teleport to="body">
+      <div v-if="activePopoverRental"
+           class="stay-time-popover shadow-lg border border-secondary-subtle rounded-3 bg-body text-body-emphasis text-start p-3"
+           :style="popoverFixedStyle"
+           role="dialog"
+           :aria-label="`Chi tiết thời gian đơn ${activePopoverRental.id}`"
+           @mouseenter="cancelHoverClose"
+           @mouseleave="handlePopoverMouseLeave"
+           @click.stop>
+        <div class="d-flex justify-content-between align-items-center border-bottom border-secondary-subtle pb-2 mb-2">
+          <span class="fw-bold text-primary small">
+            <i class="fas fa-stopwatch me-1" aria-hidden="true"></i>Chi tiết thời gian #{{ activePopoverRental.id }}
+          </span>
+          <button v-if="pinnedStayInfoId === activePopoverRental.id"
+                  type="button"
+                  class="btn-close"
+                  style="font-size: 0.65rem;"
+                  aria-label="Đóng chi tiết thời gian"
+                  @click="closeStayPopover"></button>
+        </div>
+        <div class="small mb-1 d-flex justify-content-between">
+          <span class="text-body-secondary">Hình thức thuê:</span>
+          <span class="fw-bold">{{ getLiveStayMetrics(activePopoverRental).typeLabel }}</span>
+        </div>
+        <div class="small mb-1 d-flex justify-content-between">
+          <span class="text-body-secondary">Đăng ký trên đơn:</span>
+          <span class="fw-bold">{{ getPlannedDurationLabel(activePopoverRental) }}</span>
+        </div>
+        <div class="small mb-1 d-flex justify-content-between">
+          <span class="text-body-secondary">Thực tế nhận phòng:</span>
+          <span class="fw-semibold text-success stay-tabular">{{ getLiveStayMetrics(activePopoverRental).checkinStr }}</span>
+        </div>
+        <div class="small mb-2 d-flex justify-content-between">
+          <span class="text-body-secondary">Dự kiến trả phòng:</span>
+          <span class="fw-semibold text-body-secondary stay-tabular">{{ getLiveStayMetrics(activePopoverRental).expectedCheckoutStr }}</span>
+        </div>
+        <div class="bg-dark text-white rounded-3 p-2 text-center my-2 shadow-sm">
+          <div class="text-white-50" style="font-size: 0.7rem;">THỜI LƯỢNG ĐÃ LƯU TRÚ THỰC TẾ</div>
+          <div class="fw-bold text-warning font-monospace stay-tabular" style="font-size: 0.95rem;">
+            <i class="far fa-clock me-1" aria-hidden="true"></i>{{ getLiveStayMetrics(activePopoverRental).digitalClock }}
+          </div>
+        </div>
+        <div class="small d-flex justify-content-between align-items-center pt-1 border-top border-secondary-subtle">
+          <span class="text-body-secondary">Mức tính đơn hiện tại:</span>
+          <span class="badge bg-primary">{{ getLiveStayMetrics(activePopoverRental).roundedBillableDetailLabel }}</span>
+        </div>
+        <div class="text-body-secondary fst-italic mt-1" style="font-size: 0.73rem;">
+          {{ getLiveStayMetrics(activePopoverRental).roundingRuleNote }}
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted, onUnmounted, computed } from 'vue'
 import api from '../../utils/axios'
-import { formatPrice, formatDate, formatTime, formatDateTime } from '../../utils/formatters'
+import {
+  formatPrice,
+  formatDate,
+  formatTime,
+  formatDateTime,
+  formatDurationMinutes,
+  formatHoursToDayHour,
+  getCalendarDaysDiff
+} from '../../utils/formatters'
 
 const activeTab = ref('stay')
 const checkedInRentals = ref([])
@@ -922,27 +947,121 @@ const nowTick = ref(Date.now())
 let clockInterval = null
 const hoveredStayInfoId = ref(null)
 const pinnedStayInfoId = ref(null)
-const popoverDirectionClass = ref('open-down')
+const popoverFixedStyle = ref({ position: 'fixed', top: '0px', left: '0px', width: '330px', zIndex: 1060 })
+let activeTriggerEl = null
+let hoverCloseTimer = null
 
-const updatePopoverDirection = (event) => {
-  if (!event || !event.currentTarget) {
-    popoverDirectionClass.value = 'open-down'
+const cancelHoverClose = () => {
+  if (hoverCloseTimer) {
+    clearTimeout(hoverCloseTimer)
+    hoverCloseTimer = null
+  }
+}
+
+const closeStayPopover = () => {
+  cancelHoverClose()
+  pinnedStayInfoId.value = null
+  hoveredStayInfoId.value = null
+  activeTriggerEl = null
+}
+
+const computePopoverPosition = (el) => {
+  if (!el || !el.isConnected) {
+    closeStayPopover()
     return
   }
-  const rect = event.currentTarget.getBoundingClientRect()
-  const spaceAbove = rect.top
+  const rect = el.getBoundingClientRect()
+  if (rect.bottom < 0 || rect.top > window.innerHeight || rect.right < 0 || rect.left > window.innerWidth) {
+    closeStayPopover()
+    return
+  }
+
+  const popWidth = Math.min(330, window.innerWidth - 24)
+  let left = rect.left + rect.width / 2 - popWidth / 2
+  left = Math.max(12, Math.min(left, window.innerWidth - popWidth - 12))
+
   const spaceBelow = window.innerHeight - rect.bottom
-  popoverDirectionClass.value = (spaceBelow >= 280 || spaceAbove < 300) ? 'open-down' : 'open-up'
+  const spaceAbove = rect.top
+  const estimatedHeight = 285
+
+  if (spaceBelow >= estimatedHeight || spaceBelow >= spaceAbove) {
+    popoverFixedStyle.value = {
+      position: 'fixed',
+      top: `${rect.bottom + 8}px`,
+      bottom: 'auto',
+      left: `${left}px`,
+      width: `${popWidth}px`,
+      zIndex: 1060
+    }
+  } else {
+    popoverFixedStyle.value = {
+      position: 'fixed',
+      top: 'auto',
+      bottom: `${window.innerHeight - rect.top + 8}px`,
+      left: `${left}px`,
+      width: `${popWidth}px`,
+      zIndex: 1060
+    }
+  }
 }
 
 const handleHoverStayInfo = (event, rentalId) => {
-  updatePopoverDirection(event)
+  cancelHoverClose()
+  if (pinnedStayInfoId.value && pinnedStayInfoId.value !== rentalId) return
+  activeTriggerEl = event?.currentTarget || activeTriggerEl
   hoveredStayInfoId.value = rentalId
+  computePopoverPosition(activeTriggerEl)
+}
+
+const scheduleCloseHoverStayInfo = (rentalId) => {
+  if (pinnedStayInfoId.value) return
+  cancelHoverClose()
+  hoverCloseTimer = setTimeout(() => {
+    if (hoveredStayInfoId.value === rentalId) {
+      hoveredStayInfoId.value = null
+      if (!pinnedStayInfoId.value) activeTriggerEl = null
+    }
+  }, 120)
+}
+
+const handlePopoverMouseLeave = () => {
+  if (pinnedStayInfoId.value) return
+  cancelHoverClose()
+  hoverCloseTimer = setTimeout(() => {
+    hoveredStayInfoId.value = null
+    if (!pinnedStayInfoId.value) activeTriggerEl = null
+  }, 120)
 }
 
 const handleTogglePinnedStayInfo = (event, rentalId) => {
-  updatePopoverDirection(event)
-  pinnedStayInfoId.value = pinnedStayInfoId.value === rentalId ? null : rentalId
+  cancelHoverClose()
+  if (pinnedStayInfoId.value === rentalId) {
+    closeStayPopover()
+    return
+  }
+  activeTriggerEl = event?.currentTarget || null
+  pinnedStayInfoId.value = rentalId
+  hoveredStayInfoId.value = null
+  computePopoverPosition(activeTriggerEl)
+}
+
+const handleViewportSync = () => {
+  if ((pinnedStayInfoId.value || hoveredStayInfoId.value) && activeTriggerEl) {
+    computePopoverPosition(activeTriggerEl)
+  }
+}
+
+const handleDocumentClick = (event) => {
+  if (!pinnedStayInfoId.value) return
+  const target = event.target
+  if (target?.closest?.('.stay-time-popover') || target?.closest?.('[data-stay-info-trigger]')) return
+  closeStayPopover()
+}
+
+const handleDocumentKeydown = (event) => {
+  if (event.key === 'Escape' && (pinnedStayInfoId.value || hoveredStayInfoId.value)) {
+    closeStayPopover()
+  }
 }
 
 const serviceForm = ref({})
@@ -982,8 +1101,47 @@ const confirmConfig = ref({ title: '', message: '', type: 'primary', icon: '', a
 
 const allActiveRentals = computed(() => [...overdueRentals.value, ...checkedInRentals.value])
 
+const activePopoverRental = computed(() => {
+  const targetId = pinnedStayInfoId.value || hoveredStayInfoId.value
+  if (!targetId || activeTab.value !== 'stay') return null
+  if (
+    showInvoiceModal.value ||
+    showGuestListModal.value ||
+    showChangeRoomModal.value ||
+    showAddServiceModal.value ||
+    showServiceHistoryModal.value ||
+    showIncidentModal.value ||
+    showIncidentHistoryModal.value ||
+    showConfirmModal.value
+  ) {
+    return null
+  }
+  return allActiveRentals.value.find(r => r.id === targetId) || null
+})
+
 const getActiveDetail = (r) =>
   (r?.rentalDetails || []).find(d => d.status === 'CHECKED_IN' || d.status === 'OVERDUE') || r?.rentalDetails?.[0]
+
+const getEarliestCheckinDate = (r) => {
+  const validDates = (r?.rentalDetails || [])
+    .filter(d => d.status !== 'CANCELLED' && d.checkinDate)
+    .map(d => new Date(d.checkinDate))
+    .filter(dt => !Number.isNaN(dt.getTime()))
+  if (validDates.length === 0) return new Date()
+  return validDates.reduce((min, cur) => (cur < min ? cur : min), validDates[0])
+}
+
+const formatCheckinCompact = (r) => {
+  const checkin = getEarliestCheckinDate(r)
+  const now = new Date(nowTick.value)
+  const timePart = formatTime(checkin)
+  if (getCalendarDaysDiff(checkin, now) === 0) {
+    return timePart
+  }
+  const dd = String(checkin.getDate()).padStart(2, '0')
+  const mm = String(checkin.getMonth() + 1).padStart(2, '0')
+  return `${timePart}, ${dd}/${mm}`
+}
 
 const isOverdue = (r) => (r?.rentalDetails || []).some(d => d.status === 'OVERDUE')
 const isSettled = (rentalId) => Boolean(settlementDetails.value[rentalId]?.settled)
@@ -996,7 +1154,7 @@ const getNetPayable = (rentalId) => {
   return billingSummaries.value[rentalId]?.finalAmount || 0
 }
 
-// Badge trạng thái lưu trú thời gian thực (Đang ở / Sắp hết giờ / Quá hạn X phút)
+// Badge trạng thái lưu trú thời gian thực (tự động tách Ngày - Giờ - Phút dễ đọc, không phải nhẩm chia 24)
 const getStayStatusBadge = (r) => {
   const _tick = nowTick.value
   const d = getActiveDetail(r)
@@ -1007,9 +1165,7 @@ const getStayStatusBadge = (r) => {
 
   if (diffMinutes < 0 || isOverdue(r)) {
     const overMins = Math.max(1, Math.abs(diffMinutes))
-    const h = Math.floor(overMins / 60)
-    const m = overMins % 60
-    const timeStr = h > 0 ? `${h}h ${m}p` : `${overMins} phút`
+    const timeStr = formatDurationMinutes(overMins, { compact: true })
     return {
       text: `Quá hạn ${timeStr}`,
       badgeClass: 'bg-danger-subtle text-danger border border-danger-subtle',
@@ -1019,15 +1175,13 @@ const getStayStatusBadge = (r) => {
 
   if (diffMinutes <= 30) {
     return {
-      text: `Sắp hết (${Math.max(1, diffMinutes)} phút)`,
+      text: `Sắp hết (còn ${Math.max(1, diffMinutes)} phút)`,
       badgeClass: 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
       icon: 'fas fa-hourglass-half'
     }
   }
 
-  const h = Math.floor(diffMinutes / 60)
-  const m = diffMinutes % 60
-  const remainStr = h > 0 ? `${h}h ${m}p` : `${m}p`
+  const remainStr = formatDurationMinutes(diffMinutes, { compact: true })
   return {
     text: `Đang ở (còn ${remainStr})`,
     badgeClass: 'bg-success-subtle text-success border border-success-subtle',
@@ -1075,57 +1229,95 @@ const filteredCleaningRentals = computed(() => {
 const getPlannedDurationLabel = (r) => {
   const d = getActiveDetail(r)
   if (!d) return '1 giờ'
-  const hours = d.lengthOfStay || 1
+  const earliestCheckin = getEarliestCheckinDate(r)
+  const activeCheckin = d.checkinDate ? new Date(d.checkinDate) : earliestCheckin
+  const plannedHours = d.lengthOfStay || 1
+  const expectedOut = new Date(activeCheckin.getTime() + plannedHours * 3600 * 1000)
+
   if (d.rentalType === 'DAILY') {
-    const nights = Math.max(1, Math.round(hours / 22))
-    return `${nights} đêm (${hours}h)`
+    const nights = Math.max(1, getCalendarDaysDiff(earliestCheckin, expectedOut))
+    return `${nights} đêm`
   }
-  return `${hours} giờ`
+  const totalPlannedHours = Math.max(1, Math.round((expectedOut.getTime() - earliestCheckin.getTime()) / 3600000))
+  return formatHoursToDayHour(totalPlannedHours, { compact: false })
 }
 
 const getLiveStayMetrics = (r) => {
   const _tick = nowTick.value
   const d = getActiveDetail(r)
   const rentalType = d?.rentalType || 'HOURLY'
-  const checkinRaw = d?.checkinDate ? new Date(d.checkinDate) : new Date()
+  const earliestCheckin = getEarliestCheckinDate(r)
+  const activeCheckin = d?.checkinDate ? new Date(d.checkinDate) : earliestCheckin
   const plannedHours = d?.lengthOfStay || 1
-  const expectedOut = new Date(checkinRaw.getTime() + plannedHours * 3600 * 1000)
+  const expectedOut = new Date(activeCheckin.getTime() + plannedHours * 3600 * 1000)
 
-  const diffMs = Math.max(0, _tick - checkinRaw.getTime())
+  const diffMs = Math.max(0, _tick - earliestCheckin.getTime())
   const totalSeconds = Math.floor(diffMs / 1000)
-  const hrs = Math.floor(totalSeconds / 3600)
+  const totalMinutes = Math.floor(totalSeconds / 60)
+
+  const days = Math.floor(totalSeconds / 86400)
+  const remHrs = Math.floor((totalSeconds % 86400) / 3600)
   const mins = Math.floor((totalSeconds % 3600) / 60)
   const secs = totalSeconds % 60
 
   const pad = (n) => String(n).padStart(2, '0')
-  const digitalClock = `${pad(hrs)} giờ ${pad(mins)} phút ${pad(secs)} giây`
+  const digitalClock = days > 0
+    ? `${days} ngày ${pad(remHrs)} giờ ${pad(mins)} phút ${pad(secs)} giây`
+    : `${pad(remHrs)} giờ ${pad(mins)} phút ${pad(secs)} giây`
 
-  const totalMinutes = Math.floor(totalSeconds / 60)
+  const elapsedStayLabel = formatDurationMinutes(totalMinutes, { compact: true })
+
   let roundedHours = 1
+  let roundedBillableLabel = ''
+  let roundedBillableDetailLabel = ''
   let roundingRuleNote = ''
 
   if (totalMinutes <= 60) {
     roundedHours = 1
-    roundingRuleNote = 'Mới ở dưới 60 phút → Tính tối thiểu 1 giờ đầu.'
   } else {
     const fullH = Math.floor(totalMinutes / 60)
     const remM = totalMinutes % 60
-    if (remM <= 15) {
-      roundedHours = fullH
-      roundingRuleNote = `Lẻ ${remM} phút (≤ 15p ân hạn) → Làm tròn xuống ${fullH} giờ.`
+    roundedHours = remM <= 15 ? fullH : fullH + 1
+  }
+
+  if (rentalType === 'DAILY') {
+    const calendarDays = getCalendarDaysDiff(earliestCheckin, new Date(_tick))
+    const billableNights = Math.max(1, calendarDays)
+    roundedBillableLabel = `${billableNights} đêm`
+    roundedBillableDetailLabel = `${billableNights} đêm`
+    if (calendarDays <= 0) {
+      roundingRuleNote = 'Nhận và trả trong cùng ngày → Tính tối thiểu 1 đêm (chưa gồm phụ thu nhận sớm nếu có).'
     } else {
-      roundedHours = fullH + 1
-      roundingRuleNote = `Lẻ ${remM} phút (> 15p ân hạn) → Làm tròn lên ${fullH + 1} giờ.`
+      roundingRuleNote = `Tính theo số đêm lưu trú thực tế (${billableNights} đêm, chuẩn 14:00 - 12:00). Phụ thu nhận sớm/trả muộn tự cộng trên hóa đơn.`
+    }
+  } else {
+    roundedBillableLabel = formatHoursToDayHour(roundedHours, { compact: false })
+    roundedBillableDetailLabel = formatHoursToDayHour(roundedHours, {
+      compact: false,
+      includeRawHours: roundedHours >= 24
+    })
+
+    if (totalMinutes <= 60) {
+      roundingRuleNote = 'Mới ở dưới 60 phút → Tính tối thiểu 1 giờ đầu.'
+    } else {
+      const remM = totalMinutes % 60
+      if (remM <= 15) {
+        roundingRuleNote = `Lẻ ${remM} phút (≤ 15p ân hạn) → Làm tròn xuống ${roundedBillableDetailLabel}.`
+      } else {
+        roundingRuleNote = `Lẻ ${remM} phút (> 15p ân hạn) → Làm tròn lên ${roundedBillableDetailLabel}.`
+      }
     }
   }
 
   return {
     typeLabel: rentalType === 'DAILY' ? 'Thuê qua đêm / Ngày' : 'Thuê theo giờ',
-    checkinStr: formatDateTime(checkinRaw),
+    checkinStr: formatDateTime(earliestCheckin),
     expectedCheckoutStr: formatDateTime(expectedOut),
     digitalClock,
+    elapsedStayLabel,
     roundedHours,
-    roundedBillableLabel: `${roundedHours}h`,
+    roundedBillableLabel,
+    roundedBillableDetailLabel,
     roundingRuleNote
   }
 }
@@ -1435,7 +1627,7 @@ const printInvoiceReceipt = () => {
       <h2>KHÁCH SẠN ITHOTEL</h2>
       <div>HÓA ĐƠN TẤT TOÁN & TRẢ PHÒNG (#${r.id})</div>
     </div>
-    <p><strong>Khách hàng:</strong> ${customerName} | <strong>Phòng:</strong> ${roomsText} | <strong>Số giờ tính đơn:</strong> ${getLiveStayMetrics(r).roundedBillableLabel}</p>
+    <p><strong>Khách hàng:</strong> ${customerName} | <strong>Phòng:</strong> ${roomsText} | <strong>Thời lượng tính đơn:</strong> ${getLiveStayMetrics(r).roundedBillableDetailLabel}</p>
     <h4>1. Tiền phòng & Phụ thu</h4>
     <table>
       <tr><td>Tiền phòng gốc</td><td style="text-align:right">${formatPrice(invoiceBaseRoomAmount.value)}</td></tr>
@@ -1528,10 +1720,19 @@ onMounted(() => {
   clockInterval = setInterval(() => {
     nowTick.value = Date.now()
   }, 1000)
+  window.addEventListener('scroll', handleViewportSync, { capture: true, passive: true })
+  window.addEventListener('resize', handleViewportSync, { passive: true })
+  document.addEventListener('click', handleDocumentClick)
+  document.addEventListener('keydown', handleDocumentKeydown)
 })
 
 onUnmounted(() => {
   if (clockInterval) clearInterval(clockInterval)
+  cancelHoverClose()
+  window.removeEventListener('scroll', handleViewportSync, { capture: true })
+  window.removeEventListener('resize', handleViewportSync)
+  document.removeEventListener('click', handleDocumentClick)
+  document.removeEventListener('keydown', handleDocumentKeydown)
 })
 </script>
 
@@ -1543,20 +1744,47 @@ onUnmounted(() => {
   border-color: var(--bs-border-color) !important;
 }
 
+.stay-status-pill {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  padding: 0.35em 0.72em;
+}
+
+.stay-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.stay-info-trigger {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0.2rem;
+  margin: -0.2rem 0;
+  border-radius: var(--radius-pill, 9999px);
+  text-decoration: none;
+}
+
+.stay-info-trigger:hover {
+  background-color: var(--bs-secondary-bg);
+}
+
 .stay-time-popover {
-  position: absolute;
-  right: 0;
-  width: 315px;
-  z-index: 1055;
+  max-width: calc(100vw - 24px);
 }
 
-.stay-time-popover.open-down {
-  top: calc(100% + 8px);
-  bottom: auto;
+/* Nhãn thời lượng lưu trú thực tế độ tương phản cao (> 7.4:1 chuẩn WCAG AAA) ở cả Sáng, Tối & In ấn */
+.stay-duration-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
 }
 
-.stay-time-popover.open-up {
-  bottom: calc(100% + 8px);
-  top: auto;
+:global([data-bs-theme="dark"]) .stay-duration-badge {
+  background-color: rgba(251, 191, 36, 0.16);
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.38);
 }
 </style>

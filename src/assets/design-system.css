@@ -359,6 +359,37 @@ body {
   color: var(--color-info-text) !important;
 }
 
+/* Đảm bảo độ tương phản cao (>= 7:1) khi các class màu chữ đặt trên nền tối (.bg-dark / .text-bg-dark) ở cả Light & Dark Mode */
+.bg-dark.text-warning,
+.bg-dark .text-warning,
+.text-bg-dark .text-warning {
+  color: #fbbf24 !important;
+}
+
+.bg-dark.text-info,
+.bg-dark .text-info,
+.text-bg-dark .text-info {
+  color: #38bdf8 !important;
+}
+
+.bg-dark.text-primary,
+.bg-dark .text-primary,
+.text-bg-dark .text-primary {
+  color: #93c5fd !important;
+}
+
+.bg-dark.text-success,
+.bg-dark .text-success,
+.text-bg-dark .text-success {
+  color: #4ade80 !important;
+}
+
+.bg-dark.text-danger,
+.bg-dark .text-danger,
+.text-bg-dark .text-danger {
+  color: #f87171 !important;
+}
+
 /* ==========================================================================
    Component Standardization (Bootstrap 5.3 Clean Token Binding)
    ========================================================================== */

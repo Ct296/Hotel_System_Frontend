@@ -20,15 +20,15 @@
         <button type="button" class="btn-close" @click="notification.message = ''" aria-label="Đóng thông báo"></button>
       </div>
 
-      <div class="row g-4 align-items-start">
-        <!-- CỘT TRÁI: TỔNG QUAN ĐIỂM, PHÂN BỔ SAO & FORM GỬI ĐÁNH GIÁ -->
+      <div class="row g-4 review-layout-row">
+        <!-- CỘT TRÁI (GHIM CỐ ĐỊNH KHI CUỘN TRÊN DESKTOP): TỔNG QUAN SAO & FORM GỬI ĐÁNH GIÁ -->
         <div class="col-12 col-lg-4">
-          <div class="review-side-rail d-flex flex-column gap-3">
+          <aside class="review-side-rail d-flex flex-column gap-3" aria-label="Tổng quan điểm và biểu mẫu đánh giá">
             <!-- Thẻ tóm tắt điểm đánh giá trung bình & Phân bổ 5 -> 1 sao -->
-            <div v-if="summary.totalReviews > 0" class="surface-card p-3 p-md-4">
-              <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
+            <div v-if="summary.totalReviews > 0" class="surface-card p-3">
+              <div class="d-flex align-items-center gap-3 pb-2 mb-2 border-bottom">
                 <div class="avg-score-box d-flex flex-column align-items-center justify-content-center flex-shrink-0">
-                  <span class="h3 fw-bold mb-0 lh-1">{{ formattedAverageRating }}</span>
+                  <span class="h4 fw-bold mb-0 lh-1">{{ formattedAverageRating }}</span>
                   <span class="text-xs opacity-75">/ 5.0</span>
                 </div>
                 <div>
@@ -70,7 +70,7 @@
             </div>
 
             <!-- Khối gửi / cập nhật đánh giá -->
-            <div class="surface-card p-4">
+            <div class="surface-card p-3 p-xl-4">
               <!-- TH 1: Chưa đăng nhập -->
               <div v-if="!authStore.isAuthenticated" class="text-center py-2">
                 <div class="lock-icon-circle rounded-circle d-inline-flex align-items-center justify-content-center mb-3" aria-hidden="true">
@@ -92,14 +92,14 @@
 
               <!-- TH 3: Khách hàng -->
               <div v-else>
-                <h2 class="fs-5 fw-bold text-body-emphasis mb-3 pb-2 border-bottom font-serif">
+                <h2 class="fs-6 fw-bold text-body-emphasis mb-2 pb-2 border-bottom font-serif">
                   <i class="fas fa-pen-nib text-primary me-2" aria-hidden="true"></i>
                   {{ hasMyReview ? 'Cập nhật đánh giá' : 'Gửi đánh giá của bạn' }}
                 </h2>
 
                 <form @submit.prevent="submitFeedback">
-                  <div class="mb-3 text-center">
-                    <span class="form-label fw-semibold text-body-secondary small d-block mb-2">Chạm để chọn mức điểm</span>
+                  <div class="mb-2 text-center">
+                    <span class="form-label fw-semibold text-body-secondary text-xs d-block mb-1">Chạm để chọn mức điểm</span>
                     <div class="d-inline-flex gap-1" role="radiogroup" aria-label="Chọn số sao đánh giá">
                       <button
                         v-for="n in 5"
@@ -122,12 +122,12 @@
                   </div>
 
                   <div class="mb-3">
-                    <label for="reviewContent" class="form-label fw-semibold text-body-secondary small">Nội dung chia sẻ</label>
+                    <label for="reviewContent" class="form-label fw-semibold text-body-secondary text-xs mb-1">Nội dung chia sẻ</label>
                     <textarea
                       id="reviewContent"
                       v-model="reviewForm.description"
                       class="form-control review-textarea"
-                      rows="4"
+                      rows="3"
                       required
                       placeholder="Chia sẻ trải nghiệm của bạn về không gian phòng, sự sạch sẽ và thái độ phục vụ..."
                     ></textarea>
@@ -146,7 +146,7 @@
                 </form>
               </div>
             </div>
-          </div>
+          </aside>
         </div>
 
         <!-- CỘT PHẢI: BỘ LỌC, DANH SÁCH ĐÁNH GIÁ & THANH PHÂN TRANG OFFSET -->
@@ -709,16 +709,24 @@ onMounted(() => {
   scroll-margin-top: 84px;
 }
 
+/* Quan trọng: .review-layout-row giữ align-items: stretch mặc định để cột .col-lg-4 cao bằng cột phải,
+   nhờ đó khối .review-side-rail bên trong mới có đường trượt để ghim đứng yên (sticky) suốt chiều dài danh sách */
 @media (min-width: 992px) {
   .review-side-rail {
+    position: -webkit-sticky;
     position: sticky;
-    top: 84px;
+    top: 80px;
+    z-index: 5;
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
   }
 }
 
 .avg-score-box {
-  width: 68px;
-  height: 68px;
+  width: 58px;
+  height: 58px;
   border-radius: var(--radius-md);
   background-color: var(--color-primary);
   color: var(--color-on-primary);
@@ -730,7 +738,7 @@ onMounted(() => {
   border: 1px solid transparent;
   border-radius: var(--radius-xs);
   background: transparent;
-  padding: 0.3rem 0.45rem;
+  padding: 0.22rem 0.45rem;
   color: var(--color-text);
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-standard),
@@ -814,14 +822,14 @@ onMounted(() => {
   color: var(--color-primary-text);
 }
 
-/* Nút chọn sao >= 44x44px chuẩn cảm ứng & bàn phím */
+/* Nút chọn sao >= 44x44px trên cảm ứng, gọn gàng trên màn hình laptop */
 .star-rate-btn {
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 40px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
@@ -839,14 +847,14 @@ onMounted(() => {
 }
 
 .review-textarea {
-  font-size: 1rem;
+  font-size: 0.9375rem;
   background-color: var(--color-surface-muted);
   border-color: var(--color-border);
   color: var(--color-text);
 }
 
 .submit-review-btn {
-  min-height: 46px;
+  min-height: 42px;
 }
 
 /* Thẻ đánh giá */
