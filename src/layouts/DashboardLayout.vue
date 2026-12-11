@@ -70,6 +70,12 @@
               </router-link>
             </li>
             <li class="nav-item">
+              <router-link to="/employee/manager/rentals" class="nav-link menu-item">
+                <i class="fas fa-file-invoice menu-icon" aria-hidden="true"></i>
+                <span>Quản lý Đơn đặt</span>
+              </router-link>
+            </li>
+            <li class="nav-item">
               <router-link to="/employee/manager/room-types" class="nav-link menu-item">
                 <i class="fas fa-layer-group menu-icon" aria-hidden="true"></i>
                 <span>QL Loại phòng</span>

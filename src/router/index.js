@@ -85,6 +85,11 @@ const routes = [
         component: () => import('../views/manager/operation/OperationDashboard.vue'), 
         meta: { roles: ['MANAGER'] } 
       },
+      {
+        path: 'manager/rentals', name: 'RentalManagement',
+        component: () => import('../views/manager/operation/RentalManagement.vue'),
+        meta: { roles: ['MANAGER'] }
+      },
       { 
         path: 'manager/room-types', name: 'RoomTypeManagement', 
         component: () => import('../views/manager/operation/RoomTypeManagement.vue'), 
